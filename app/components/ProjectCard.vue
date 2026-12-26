@@ -1,11 +1,23 @@
 <script setup lang="ts">
+import { projectTheme } from '~/data/background'
+import { useBackgroundFocus } from '~/composables/useBackgroundFocus'
 import type { Project } from '~/types/portfolio'
 
-defineProps<{ project: Project }>()
+const props = defineProps<{ project: Project }>()
+const { setProjectFocus } = useBackgroundFocus()
+
+const focusProject = () => setProjectFocus(projectTheme(props.project.id))
+const clearProjectFocus = () => setProjectFocus(null)
 </script>
 
 <template>
-  <article class="card group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-accent-2/70">
+  <article
+    class="card group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-accent-2/70"
+    @mouseenter="focusProject"
+    @mouseleave="clearProjectFocus"
+    @focusin="focusProject"
+    @focusout="clearProjectFocus"
+  >
     <div class="preview-grid relative flex h-24 flex-col justify-between border-b border-line p-5" aria-hidden="true">
       <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
         <span>{{ project.index }} / repo</span>

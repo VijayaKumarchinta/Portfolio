@@ -53,7 +53,6 @@ function trailingIcon(method: ContactMethod): 'download' | 'arrow-up-right' | 'a
         <div class="flex items-center gap-3 border-b border-line bg-bg-2/60 px-4 py-3">
           <span class="window-dots" aria-hidden="true"><i /><i /><i /></span>
           <span class="font-mono text-[11px] text-muted">~/contact</span>
-          <span class="ml-auto font-mono text-[10px] tracking-[0.12em] text-good uppercase">available</span>
         </div>
 
         <div class="p-4 sm:p-5">

@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { projectTheme } from '~/data/background'
+import { useBackgroundFocus } from '~/composables/useBackgroundFocus'
 import { projects } from '~/data/portfolio'
 
 const featuredProject = computed(() => projects.find((project) => project.featured))
 const supportingProjects = computed(() => projects.filter((project) => !project.featured))
+
+const { setProjectFocus } = useBackgroundFocus()
+const focusFeatured = () => {
+  if (featuredProject.value) setProjectFocus(projectTheme(featuredProject.value.id))
+}
+const clearProjectFocus = () => setProjectFocus(null)
 </script>
 
 <template>
@@ -21,6 +29,10 @@ const supportingProjects = computed(() => projects.filter((project) => !project.
       class="card mt-10 overflow-hidden border-accent-2/50 shadow-[0_28px_70px_-32px_rgba(0,0,0,0.8)]"
       aria-labelledby="featured-project-title"
       data-reveal
+      @mouseenter="focusFeatured"
+      @mouseleave="clearProjectFocus"
+      @focusin="focusFeatured"
+      @focusout="clearProjectFocus"
     >
       <div class="border-b border-line">
         <PlantViewPreview />

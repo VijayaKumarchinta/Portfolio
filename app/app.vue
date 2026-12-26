@@ -34,7 +34,7 @@ useHead({
 
 <template>
   <div class="relative min-h-screen">
-    <div class="site-bg" aria-hidden="true" />
+    <SiteBackground />
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:border focus:border-accent-2 focus:bg-bg focus:px-5 focus:py-3 focus:text-sm focus:text-ink"
