@@ -12,6 +12,7 @@ const { active } = useScrollSpy(sectionIds, 0.4)
 const menuOpen = ref(false)
 const scrolled = ref(false)
 const menuButton = ref<HTMLButtonElement | null>(null)
+const headerEl = ref<HTMLElement | null>(null)
 
 const onScroll = () => {
   scrolled.value = window.scrollY > 12
@@ -27,9 +28,19 @@ const onKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') closeMenu(true)
 }
 
+const onOutsidePointer = (event: PointerEvent) => {
+  if (!menuOpen.value) return
+  if (headerEl.value && !headerEl.value.contains(event.target as Node)) closeMenu(false)
+}
+
 watch(menuOpen, (open) => {
-  if (open) document.addEventListener('keydown', onKeydown)
-  else document.removeEventListener('keydown', onKeydown)
+  if (open) {
+    document.addEventListener('keydown', onKeydown)
+    document.addEventListener('pointerdown', onOutsidePointer)
+  } else {
+    document.removeEventListener('keydown', onKeydown)
+    document.removeEventListener('pointerdown', onOutsidePointer)
+  }
 })
 
 let desktopQuery: MediaQueryList | null = null
@@ -47,12 +58,14 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   document.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('pointerdown', onOutsidePointer)
   desktopQuery?.removeEventListener('change', onDesktop)
 })
 </script>
 
 <template>
   <header
+    ref="headerEl"
     class="fixed inset-x-0 top-0 z-50 transition-colors duration-300"
     :class="scrolled || menuOpen ? 'border-b border-line bg-bg/90 backdrop-blur-xl' : 'bg-transparent'"
   >
@@ -60,13 +73,13 @@ onBeforeUnmount(() => {
       <a
         href="#top"
         class="group inline-flex min-h-11 items-center gap-2 font-mono text-sm text-muted transition-colors hover:text-ink"
-        aria-label="Chinta Vijaya Kumar — back to top"
       >
         <span class="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface/70 text-accent-2 transition-colors group-hover:border-accent-2">
           <AppIcon name="terminal" :size="16" />
         </span>
         <span class="text-ink">~/</span><span class="font-semibold tracking-tight text-ink">vijaya</span>
         <span class="hidden rounded-full border border-line px-2 py-0.5 text-[10px] tracking-[0.12em] text-faint uppercase sm:inline">portfolio</span>
+        <span class="sr-only">— Chinta Vijaya Kumar, back to top</span>
       </a>
 
       <!-- Desktop navigation -->
@@ -77,7 +90,7 @@ onBeforeUnmount(() => {
           :href="item.href"
           class="relative rounded-full px-3 py-2 text-sm transition-colors duration-200"
           :class="active === item.href.replace('#', '') ? 'bg-white/[0.05] text-ink' : 'text-muted hover:bg-white/[0.04] hover:text-ink'"
-          :aria-current="active === item.href.replace('#', '') ? 'true' : undefined"
+          :aria-current="active === item.href.replace('#', '') ? 'location' : undefined"
         >
           {{ item.label }}
           <span
@@ -129,7 +142,7 @@ onBeforeUnmount(() => {
       <nav
         v-show="menuOpen"
         id="mobile-navigation"
-        class="border-t border-line bg-bg/97 backdrop-blur-xl xl:hidden"
+        class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-bg/95 backdrop-blur-xl xl:hidden"
         aria-label="Mobile section navigation"
       >
         <div class="shell flex flex-col gap-4 py-4">
@@ -139,7 +152,7 @@ onBeforeUnmount(() => {
                 :href="item.href"
                 class="flex min-h-12 items-center justify-between rounded-xl px-4 font-mono text-sm transition-colors"
                 :class="active === item.href.replace('#', '') ? 'bg-white/[0.06] text-ink' : 'text-muted hover:bg-white/[0.04] hover:text-ink'"
-                :aria-current="active === item.href.replace('#', '') ? 'true' : undefined"
+                :aria-current="active === item.href.replace('#', '') ? 'location' : undefined"
                 @click="closeMenu()"
               >
                 <span><span class="mr-2 text-accent-2">›</span>{{ item.label }}</span>
@@ -155,6 +168,7 @@ onBeforeUnmount(() => {
             <a :href="site.github" target="_blank" rel="noopener noreferrer" class="btn btn-ghost flex-1" @click="closeMenu()">
               <AppIcon name="github" :size="16" />
               GitHub
+              <span class="sr-only">(opens in a new tab)</span>
             </a>
             <a :href="`mailto:${site.email}`" class="btn btn-ghost flex-1" @click="closeMenu()">
               <AppIcon name="mail" :size="16" />

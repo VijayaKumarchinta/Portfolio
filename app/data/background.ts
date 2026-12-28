@@ -191,12 +191,12 @@ export const blueprintClusters: BlueprintCluster[] = [
 
 /** Mobile: a compact, static composition with one marker per domain around the hub. */
 export const compactBlueprint: CompactBlueprint = {
-  hub: { x: 180, y: 320 },
+  hub: { x: 180, y: 590 },
   nodes: [
-    { domain: 'iot', x: 78, y: 162 },
-    { domain: 'ai', x: 282, y: 162 },
-    { domain: 'backend', x: 78, y: 478 },
-    { domain: 'data', x: 282, y: 478 },
+    { domain: 'iot', x: 48, y: 128 },
+    { domain: 'ai', x: 312, y: 128 },
+    { domain: 'backend', x: 48, y: 472 },
+    { domain: 'data', x: 312, y: 472 },
   ],
 }
 
@@ -209,7 +209,7 @@ export const sectionVisuals: Record<string, BackgroundSectionVisual> = {
   skills: { focus: 'all', intensity: 0.95 },
   approach: { focus: 'all', intensity: 0.84 },
   education: { focus: 'all', intensity: 0.55, minimal: true },
-  contact: { focus: 'all', intensity: 0.8 },
+  contact: { focus: 'all', intensity: 0.5, minimal: true },
 }
 
 export const fallbackSectionVisual: BackgroundSectionVisual = {
@@ -227,7 +227,6 @@ const projectDomainById: Record<string, BackgroundDomain> = {
   'doc-rag-bot': 'ai',
   'sales-analytics': 'data',
   'customer-segmentation': 'data',
-  'profile-builder': 'ai',
 }
 
 /** Project-to-visual relationships, derived from the project list to stay in sync. */

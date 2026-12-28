@@ -3,7 +3,7 @@ import { about } from '~/data/portfolio'
 </script>
 
 <template>
-  <section id="about" class="shell scroll-mt-24 border-t border-line-2 py-20 sm:py-24" aria-labelledby="about-title">
+  <section id="about" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="about-title">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-14">
       <div>
         <SectionHeading
@@ -18,7 +18,7 @@ import { about } from '~/data/portfolio'
         </div>
       </div>
 
-      <aside
+      <figure
         class="card overflow-hidden"
         :aria-label="about.codeLabel"
         data-reveal
@@ -40,7 +40,7 @@ import { about } from '~/data/portfolio'
             Sensor ingestion API
           </span>
         </div>
-      </aside>
+      </figure>
     </div>
   </section>
 </template>

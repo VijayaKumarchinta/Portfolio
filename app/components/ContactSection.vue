@@ -21,7 +21,7 @@ function trailingIcon(method: ContactMethod): 'download' | 'arrow-up-right' | 'a
 </script>
 
 <template>
-  <section id="contact" class="shell scroll-mt-24 border-t border-line-2 py-20 sm:py-24" aria-labelledby="contact-title">
+  <section id="contact" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="contact-title">
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-start lg:gap-14">
       <div>
         <SectionHeading

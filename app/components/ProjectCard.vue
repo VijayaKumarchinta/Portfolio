@@ -18,12 +18,12 @@ const clearProjectFocus = () => setProjectFocus(null)
     @focusin="focusProject"
     @focusout="clearProjectFocus"
   >
-    <div class="preview-grid relative flex h-24 flex-col justify-between border-b border-line p-5" aria-hidden="true">
+    <div class="preview-grid relative flex h-20 flex-col justify-between border-b border-line p-4 sm:p-5" aria-hidden="true">
       <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-faint uppercase">
         <span>{{ project.index }} / repo</span>
         <span v-if="project.demoUrl" class="inline-flex items-center gap-1.5 text-good">
           <span class="h-1.5 w-1.5 rounded-full bg-good" />
-          live
+          demo link
         </span>
         <span v-else>source</span>
       </div>
@@ -39,33 +39,33 @@ const clearProjectFocus = () => setProjectFocus(null)
       </h3>
       <p class="mt-3 text-[15px] leading-[1.7] text-muted">{{ project.summary }}</p>
 
-      <dl class="mt-4 space-y-2.5 text-[13.5px] leading-[1.65]">
-        <div>
-          <dt class="font-mono text-[10px] font-semibold tracking-[0.14em] text-faint uppercase">Problem</dt>
-          <dd class="mt-0.5 text-muted">{{ project.problem }}</dd>
-        </div>
-        <div>
-          <dt class="font-mono text-[10px] font-semibold tracking-[0.14em] text-faint uppercase">What I built</dt>
-          <dd class="mt-0.5 text-muted">{{ project.contribution }}</dd>
-        </div>
+      <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technology stack">
+        <li v-for="tech in project.stack" :key="tech" class="chip">{{ tech }}</li>
+      </ul>
+
+      <dl class="mt-4 text-[13.5px] leading-[1.65]">
+        <dt class="font-mono text-[10px] font-semibold tracking-[0.14em] text-faint uppercase">Problem</dt>
+        <dd class="mt-0.5 text-muted">{{ project.problem }}</dd>
       </dl>
 
       <details class="highlights mt-4 rounded-xl border border-line bg-bg-2/40">
         <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3.5 font-mono text-[11px] tracking-[0.12em] text-accent-2 uppercase">
-          Technical highlights
+          Implementation details
           <AppIcon name="chevron" :size="16" class="highlights-chevron text-muted transition-transform duration-300" />
         </summary>
-        <ul class="space-y-2 border-t border-line px-4 py-3.5 text-[13px] leading-[1.65] text-muted">
-          <li v-for="item in project.highlights" :key="item" class="flex gap-2.5">
-            <span class="mt-[2px] text-accent-2" aria-hidden="true">›</span>
-            <span>{{ item }}</span>
-          </li>
-        </ul>
+        <div class="border-t border-line px-4 py-3.5">
+          <p class="text-[13.5px] leading-[1.65] text-muted">
+            <span class="font-mono text-[10px] font-semibold tracking-[0.12em] text-faint uppercase">What I built: </span>
+            {{ project.contribution }}
+          </p>
+          <ul class="mt-3 space-y-2 text-[13px] leading-[1.65] text-muted">
+            <li v-for="item in project.highlights" :key="item" class="flex gap-2.5">
+              <span class="mt-[2px] text-accent-2" aria-hidden="true">›</span>
+              <span>{{ item }}</span>
+            </li>
+          </ul>
+        </div>
       </details>
-
-      <div class="mt-4 flex flex-wrap gap-1.5" aria-label="Technology stack">
-        <span v-for="tech in project.stack" :key="tech" class="chip">{{ tech }}</span>
-      </div>
 
       <div class="mt-auto flex flex-wrap items-center gap-2.5 pt-5">
         <a
@@ -73,7 +73,7 @@ const clearProjectFocus = () => setProjectFocus(null)
           target="_blank"
           rel="noopener noreferrer"
           class="btn btn-ghost min-h-11 px-4 text-[13px]"
-          :aria-label="`${project.title} repository on GitHub (opens in a new tab)`"
+          :aria-label="`Repository — ${project.title} on GitHub (opens in a new tab)`"
         >
           <AppIcon name="github" :size="15" />
           Repository
@@ -84,7 +84,7 @@ const clearProjectFocus = () => setProjectFocus(null)
           target="_blank"
           rel="noopener noreferrer"
           class="btn min-h-11 border border-accent-2/60 bg-accent/10 px-4 text-[13px] text-accent hover:-translate-y-0.5 hover:bg-accent/20"
-          :aria-label="`${project.title} live demo (opens in a new tab)`"
+          :aria-label="`Live demo — ${project.title} (opens in a new tab)`"
         >
           Live demo
           <AppIcon name="arrow-up-right" :size="15" />

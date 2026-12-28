@@ -434,6 +434,15 @@ onBeforeUnmount(() => {
   background: var(--color-bg-2);
 }
 
+/* Soft reading scrim keeps blueprint detail away from body copy. */
+.site-background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 64% 60% at 50% 42%, rgba(11, 19, 26, 0.5) 0%, rgba(11, 19, 26, 0.26) 56%, transparent 100%);
+}
+
 .bg-layer {
   position: absolute;
   inset: -16px;
@@ -509,7 +518,7 @@ onBeforeUnmount(() => {
 
 /* 4. Blueprint */
 .bg-blueprint {
-  opacity: calc(0.55 * var(--bg-intensity, 1));
+  opacity: calc(0.46 * var(--bg-intensity, 1));
   transition: opacity 0.5s ease;
 }
 
@@ -590,14 +599,14 @@ onBeforeUnmount(() => {
   font-size: 11px;
   letter-spacing: 0.05em;
   fill: var(--color-muted);
-  opacity: 0.62;
+  opacity: 0.3;
 }
 
 .bp-label--hub {
   font-size: 12px;
   letter-spacing: 0.12em;
   fill: var(--color-ink-soft);
-  opacity: 0.95;
+  opacity: 0.55;
   text-transform: uppercase;
 }
 
@@ -606,7 +615,7 @@ onBeforeUnmount(() => {
   font-size: 9px;
   letter-spacing: 0.12em;
   fill: var(--color-faint);
-  opacity: 0.62;
+  opacity: 0.26;
   text-transform: uppercase;
 }
 
@@ -616,7 +625,7 @@ onBeforeUnmount(() => {
   font-weight: 500;
   letter-spacing: 0.2em;
   fill: var(--domain-color);
-  opacity: 0.62;
+  opacity: 0.42;
 }
 
 .bp-pulse {
@@ -668,19 +677,19 @@ onBeforeUnmount(() => {
 .site-background[data-focus='backend'] .bp-node.bp-backend .bp-label,
 .site-background[data-focus='ai'] .bp-node.bp-ai .bp-label,
 .site-background[data-focus='data'] .bp-node.bp-data .bp-label {
-  opacity: 0.88;
+  opacity: 0.52;
 }
 
 .site-background[data-focus='iot'] g.bp-iot .bp-caption,
 .site-background[data-focus='backend'] g.bp-backend .bp-caption,
 .site-background[data-focus='ai'] g.bp-ai .bp-caption,
 .site-background[data-focus='data'] g.bp-data .bp-caption {
-  opacity: 0.85;
+  opacity: 0.58;
 }
 
-/* Education: keep the background minimal */
+/* Education and Contact: keep the background minimal */
 .site-background[data-minimal='true'] .bg-blueprint {
-  opacity: 0.16;
+  opacity: 0.12;
 }
 
 .site-background[data-minimal='true'] .bp-caption,
@@ -749,10 +758,13 @@ onBeforeUnmount(() => {
   right: 10px;
 }
 
-/* Tablet: fewer nodes and connections, no signal pulses */
+/* Tablet: fewer nodes and connections, no labels, no signal pulses */
 @media (max-width: 1023px) {
   .bp-hide-desktop,
-  .bp-pulse {
+  .bp-pulse,
+  .bp-label,
+  .bp-sublabel,
+  .bp-caption {
     display: none;
   }
 }
@@ -796,12 +808,16 @@ onBeforeUnmount(() => {
     mask-image: radial-gradient(ellipse 100% 70% at 50% 30%, #000 25%, transparent 85%);
   }
 
+  .site-background::after {
+    background: linear-gradient(180deg, rgba(11, 19, 26, 0.3), rgba(11, 19, 26, 0.46));
+  }
+
   .bg-blueprint {
-    opacity: calc(0.6 * var(--bg-intensity, 1));
+    opacity: calc(0.44 * var(--bg-intensity, 1));
   }
 
   .site-background[data-minimal='true'] .bg-blueprint {
-    opacity: 0.2;
+    opacity: 0.14;
   }
 }
 

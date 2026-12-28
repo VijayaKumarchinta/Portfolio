@@ -3,7 +3,7 @@ import { experience } from '~/data/portfolio'
 </script>
 
 <template>
-  <section id="experience" class="shell scroll-mt-24 border-t border-line-2 py-20 sm:py-24" aria-labelledby="exp-title">
+  <section id="experience" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="exp-title">
     <SectionHeading
       path="/home/vijaya/experience"
       label="WHERE_I_HAVE_BEEN"

@@ -3,7 +3,7 @@ import { certifications, education } from '~/data/portfolio'
 </script>
 
 <template>
-  <section id="education" class="shell scroll-mt-24 border-t border-line-2 py-20 sm:py-24" aria-labelledby="edu-title">
+  <section id="education" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="edu-title">
     <SectionHeading
       path="/home/vijaya/education"
       label="CREDENTIALS"

@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { site } from '~/data/portfolio'
+import { useJayJourney } from '~/composables/useJayJourney'
 
 const config = useRuntimeConfig()
 const resumeHref = computed(() => `${config.app.baseURL}${site.resumeFile}`)
 const year = new Date().getFullYear()
+const { skipped, restartJay } = useJayJourney()
 </script>
 
 <template>
-  <footer class="mt-6 border-t border-line">
+  <footer class="site-footer mt-6 border-t border-line">
     <div class="shell flex flex-col gap-5 py-8 md:flex-row md:items-center md:justify-between">
       <div>
         <p class="font-display text-sm font-semibold tracking-tight text-ink">{{ site.name }}</p>
@@ -25,6 +27,15 @@ const year = new Date().getFullYear()
         </a>
         <a :href="`mailto:${site.email}`" class="inline-flex min-h-11 items-center transition-colors hover:text-accent">Email</a>
         <a :href="resumeHref" download class="inline-flex min-h-11 items-center transition-colors hover:text-accent">Resume</a>
+        <button
+          v-if="skipped"
+          type="button"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-accent-2/60 px-3.5 font-mono text-[11px] text-accent transition-colors hover:border-accent-2 hover:text-white"
+          @click="restartJay"
+        >
+          <AppIcon name="play" :size="12" />
+          Bring Jay back
+        </button>
       </nav>
     </div>
 

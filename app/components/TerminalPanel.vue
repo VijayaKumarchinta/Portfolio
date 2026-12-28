@@ -140,8 +140,11 @@ const quickCommands = terminalIntro
         </div>
       </div>
 
-      <form class="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface/60 px-3 transition-colors focus-within:border-accent-2" @submit.prevent="run(input)">
-        <label for="terminal-input" class="font-mono text-sm font-semibold text-accent-2">$</label>
+      <form class="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface/60 px-3 transition-colors focus-within:border-accent-2 focus-within:ring-2 focus-within:ring-accent-2/40" @submit.prevent="run(input)">
+        <label for="terminal-input" class="font-mono text-sm font-semibold text-accent-2">
+          <span aria-hidden="true">$</span>
+          <span class="sr-only">Terminal command</span>
+        </label>
         <input
           id="terminal-input"
           v-model="input"
@@ -158,7 +161,7 @@ const quickCommands = terminalIntro
         />
         <button
           type="submit"
-          class="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-line px-3 font-mono text-[11px] text-muted transition-colors hover:border-accent-2 hover:text-ink"
+          class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-line px-3 font-mono text-[11px] text-muted transition-colors hover:border-accent-2 hover:text-ink"
         >
           Run
           <AppIcon name="arrow-right" :size="13" />
@@ -170,7 +173,7 @@ const quickCommands = terminalIntro
           v-for="entry in quickCommands"
           :key="entry.command"
           type="button"
-          class="inline-flex min-h-11 items-center rounded-full border border-line bg-bg-2/40 px-3.5 font-mono text-[11px] text-muted transition-colors hover:border-accent-2 hover:bg-accent/10 hover:text-ink sm:min-h-10"
+          class="inline-flex min-h-11 items-center rounded-full border border-line bg-bg-2/40 px-3.5 font-mono text-[11px] text-muted transition-colors hover:border-accent-2 hover:bg-accent/10 hover:text-ink"
           @click="run(entry.command)"
         >
           {{ entry.command }}

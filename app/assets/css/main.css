@@ -98,6 +98,36 @@
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10;
   }
 
+  /* Reserve space for Jay's desktop rail or compact dock so content is never covered. */
+  .app-shell {
+    --jay-gutter: 248px;
+    --jay-dock-space: 84px;
+  }
+
+  @media (max-width: 639.98px) {
+    .app-shell {
+      --jay-dock-space: 108px;
+    }
+  }
+
+  @media (max-width: 1279.98px) {
+    .app-shell {
+      padding-bottom: calc(var(--jay-dock-space) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .app-shell > main,
+    .app-shell > footer {
+      padding-right: var(--jay-gutter);
+    }
+  }
+
+  html.jay-skipped .app-shell {
+    --jay-gutter: 0px;
+    --jay-dock-space: 0px;
+  }
+
   .eyebrow {
     @apply flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] font-medium tracking-[0.18em] text-accent-2 uppercase;
   }

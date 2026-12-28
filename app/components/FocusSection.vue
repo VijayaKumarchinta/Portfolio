@@ -3,7 +3,7 @@ import { focusAreas } from '~/data/portfolio'
 </script>
 
 <template>
-  <section id="focus" class="shell scroll-mt-24 border-t border-line-2 py-20 sm:py-24" aria-labelledby="focus-title">
+  <section id="focus" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="focus-title">
     <SectionHeading
       path="/home/vijaya/focus"
       label="ENGINEERING_FOCUS"
@@ -17,7 +17,7 @@ import { focusAreas } from '~/data/portfolio'
       <article
         v-for="area in focusAreas"
         :key="area.id"
-        class="card flex flex-col p-6 transition duration-300 hover:-translate-y-1 hover:border-accent-2/70 sm:p-7"
+        class="card flex flex-col p-6 sm:p-7"
         data-reveal
       >
         <p class="font-mono text-[11px] font-semibold tracking-[0.16em] text-accent-2 uppercase">

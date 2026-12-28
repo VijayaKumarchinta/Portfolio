@@ -4,6 +4,7 @@ type IconName =
   | 'linkedin'
   | 'arrow-up-right'
   | 'arrow-right'
+  | 'arrow-down'
   | 'mail'
   | 'file'
   | 'phone'
@@ -15,6 +16,11 @@ type IconName =
   | 'cap'
   | 'award'
   | 'check'
+  | 'pause'
+  | 'play'
+  | 'skip'
+  | 'restart'
+  | 'note'
 
 withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 18 })
 </script>
@@ -52,6 +58,9 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 18 })
     </template>
     <template v-else-if="name === 'arrow-right'">
       <path d="M5 12h14m-6-6 6 6-6 6" />
+    </template>
+    <template v-else-if="name === 'arrow-down'">
+      <path d="M12 5v14m0 0 6-6m-6 6-6-6" />
     </template>
     <template v-else-if="name === 'mail'">
       <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -91,6 +100,22 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 18 })
     </template>
     <template v-else-if="name === 'check'">
       <path d="m5 12 4.5 4.5L19 7" />
+    </template>
+    <template v-else-if="name === 'pause'">
+      <path d="M9 5v14M15 5v14" />
+    </template>
+    <template v-else-if="name === 'play'">
+      <path d="m8 5 11 7-11 7V5Z" />
+    </template>
+    <template v-else-if="name === 'skip'">
+      <path d="m5 5 8 7-8 7V5ZM17 5v14" />
+    </template>
+    <template v-else-if="name === 'restart'">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+      <path d="M3 3v5h5" />
+    </template>
+    <template v-else-if="name === 'note'">
+      <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
     </template>
   </svg>
 </template>

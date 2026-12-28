@@ -211,12 +211,13 @@ export const projects: Project[] = [
     ],
     stack: ['Python', 'Flask', 'PostgreSQL', 'psycopg2', 'Waitress', 'pytest'],
     repoUrl: 'https://github.com/VijayaKumarchinta/Machine_Sensor_API',
+    featured: true,
   },
   {
     id: 'order-sync',
     index: '03',
     slug: 'order-sync',
-    title: 'Order & Sales Management (OrderSync)',
+    title: 'OrderSync — Order & Sales Management',
     category: 'Full-Stack / Auth & Business Rules',
     summary:
       'A full-stack order and sales management application with a Vue 3 frontend and a Flask, SQLAlchemy, and PostgreSQL backend.',
@@ -236,7 +237,7 @@ export const projects: Project[] = [
     id: 'doc-rag-bot',
     index: '04',
     slug: 'doc-rag-bot',
-    title: 'Doc RAG Bot',
+    title: 'Document RAG Chatbot',
     category: 'AI / Retrieval-Augmented Generation',
     summary:
       'A multi-format document chatbot: upload PDF, Excel, or CSV files, ask questions, and get answers grounded in the uploaded content with source citations.',
@@ -277,7 +278,7 @@ export const projects: Project[] = [
     id: 'customer-segmentation',
     index: '06',
     slug: 'customer-segmentation',
-    title: 'Customer Segmentation Dashboard',
+    title: 'Customer Segmentation & Reporting',
     category: 'Data Science / Machine Learning',
     summary:
       'An end-to-end customer segmentation dashboard that analyzes 1,067,371 real transactions and segments customers with RFM analysis and K-Means clustering.',
@@ -292,28 +293,6 @@ export const projects: Project[] = [
     ],
     stack: ['Python', 'Streamlit', 'pandas', 'NumPy', 'scikit-learn', 'Plotly'],
     repoUrl: 'https://github.com/VijayaKumarchinta/Customer_seg',
-    demoUrl: 'https://customersegme.streamlit.app/',
-  },
-  {
-    id: 'profile-builder',
-    index: '07',
-    slug: 'profile-builder',
-    title: 'AI-Powered Profile Builder',
-    category: 'AI Agent / TypeScript',
-    summary:
-      'A web app that builds structured profiles of famous people from public web data, with an AI agent mode and PDF/JSON exports.',
-    problem:
-      'Researching public figures is repetitive, and AI answers can invent facts when sources are not used.',
-    contribution:
-      'Built a React and TypeScript application with a free DuckDuckGo Lite and Wikipedia extraction pipeline, a fallback chain, a Cloudflare Worker search proxy, and PDF/JSON report exports.',
-    highlights: [
-      'Web-search extraction pipeline with a resilient fallback chain and no API keys required.',
-      'AI agent mode with source-based profiles; missing facts are marked instead of fabricated.',
-      'PDF and JSON export, React 19, TypeScript, Tailwind CSS 4, Vite, and a Cloudflare Worker proxy.',
-    ],
-    stack: ['React 19', 'TypeScript', 'Tailwind CSS', 'Vite', 'Cloudflare Workers'],
-    repoUrl: 'https://github.com/VijayaKumarchinta/famous-person-profile-agent',
-    demoUrl: 'https://vijayakumarchinta-profile-builder.pages.dev',
   },
 ]
 

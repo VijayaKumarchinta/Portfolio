@@ -6,7 +6,8 @@ const siteUrl = 'https://vijayakumarchinta.github.io/Portfolio/'
 
 const title = 'Chinta Vijaya Kumar — Backend & Data Engineer'
 const description =
-  'Portfolio of Chinta Vijaya Kumar, a Backend & Data Engineer building data ingestion pipelines, REST APIs, real-time IIoT systems, and AI-integrated applications with Python, Flask, PostgreSQL, and Vue 3.'
+  'Portfolio of Chinta Vijaya Kumar, a Backend & Data Engineer building Python and Flask APIs, PostgreSQL data pipelines, IIoT telemetry, and RAG applications.'
+const socialImage = `${siteUrl}og-image.png`
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-26',
@@ -27,9 +28,15 @@ export default defineNuxtConfig({
         { property: 'og:description', content: description },
         { property: 'og:url', content: siteUrl },
         { property: 'og:site_name', content: 'Chinta Vijaya Kumar — Portfolio' },
-        { name: 'twitter:card', content: 'summary' },
+        { property: 'og:locale', content: 'en_US' },
+        { property: 'og:image', content: socialImage },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: 'Chinta Vijaya Kumar — Backend and Data Engineer portfolio' },
+        { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: title },
         { name: 'twitter:description', content: description },
+        { name: 'twitter:image', content: socialImage },
       ],
       link: [
         { rel: 'canonical', href: siteUrl },

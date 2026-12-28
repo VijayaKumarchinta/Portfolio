@@ -3,7 +3,7 @@ import { skills } from '~/data/portfolio'
 </script>
 
 <template>
-  <section id="skills" class="shell scroll-mt-24 border-t border-line-2 py-20 sm:py-24" aria-labelledby="skills-title">
+  <section id="skills" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="skills-title">
     <SectionHeading
       path="/home/vijaya/skills"
       label="TOOLKIT"
@@ -14,9 +14,10 @@ import { skills } from '~/data/portfolio'
 
     <div class="mt-10 grid gap-5 md:grid-cols-2">
       <article
-        v-for="group in skills"
+        v-for="(group, index) in skills"
         :key="group.index"
-        class="card p-5 transition-colors duration-300 hover:border-accent-2/70 sm:p-6"
+        class="card p-5 sm:p-6"
+        :class="{ 'md:col-span-2': index === skills.length - 1 && skills.length % 2 === 1 }"
         data-reveal
       >
         <p class="font-mono text-[11px] font-semibold tracking-[0.16em] text-accent-2 uppercase">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import JayJourney from '~/components/jay/JayJourney.vue'
 import { site } from '~/data/portfolio'
 
 const jsonLd = {
@@ -33,7 +34,7 @@ useHead({
 </script>
 
 <template>
-  <div class="relative min-h-screen">
+  <div class="app-shell relative min-h-screen">
     <SiteBackground />
     <a
       href="#main"
@@ -47,5 +48,6 @@ useHead({
       <NuxtPage />
     </main>
     <SiteFooter />
+    <JayJourney />
   </div>
 </template>
