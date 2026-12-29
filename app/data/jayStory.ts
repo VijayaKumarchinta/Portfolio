@@ -13,9 +13,17 @@ export type JayAnimationState =
   | 'think'
   | 'farewell'
 
-export type JayStationKind = 'beacon' | 'studio' | 'control' | 'workshop' | 'lab' | 'courtyard'
-  | 'stack' | 'panels' | 'network' | 'archive'
- | 'archive'
+export type JayStationKind =
+  | 'beacon'
+  | 'studio'
+  | 'control'
+  | 'workshop'
+  | 'lab'
+  | 'courtyard'
+  | 'stack'
+  | 'panels'
+  | 'network'
+  | 'archive'
 
 export interface JayChapter {
   /** Stable story id, independent of the page section ids. */
@@ -178,6 +186,212 @@ export const jayChapters: JayChapter[] = [
     panelTags: ['Email', 'LinkedIn', 'Resume'],
   },
 ]
+
+/**
+ * World layout metadata for the interactive building.
+ *
+ * This is the shared source for room definitions, doorways, focal exhibits, and
+ * Jay's spoken lines in the explorable 3D world. It is intentionally small at
+ * first and grows room by room.
+ *
+ * The first vertical slice uses two connected spaces only:
+ *   Room 01 — Introduction Room
+ *   Room 02 — First Workshop Staging Space
+ *
+ * The wording is direct and professional. Jay speaks to one visitor, not to a
+ * crowd, and keeps his sentences calm and concise.
+ */
+export type JaySpaceKind = 'room' | 'doorway' | 'exhibit'
+
+/** Readable location inside the building. */
+export interface JaySpace {
+  id: string
+  kind: JaySpaceKind
+  name: string
+  /** Chapter that owns this space, when the space belongs to a chapter. */
+  chapterId?: string
+  /** Short first-person line Jay uses when the visitor enters this space. */
+  entryLine?: string
+  /** Short prompt shown when the visitor points at this space. */
+  prompt?: string
+  /** Optional longer explanation used after the visitor selects an exhibit. */
+  exhibitLine?: string
+}
+
+/** Directional connection between two room spaces. */
+export interface JayDoorway {
+  id: string
+  from: string
+  to: string
+  /** World-space position of the doorway. Final positions are set in jayWorld.ts. */
+  x: number
+  z: number
+  /** Short prompt shown when the visitor points at the door. */
+  prompt: string
+  /** First-person line Jay says when the visitor steps through. */
+  throughLine: string
+  /** Chapter that owns the destination room, when known. */
+  chapterId?: string
+}
+
+/** A single interactable exhibit inside a room. */
+export interface JayExhibit {
+  id: string
+  roomId: string
+  /** World-space position of the exhibit. Final positions are set in jayWorld.ts. */
+  x: number
+  z: number
+  label: string
+  /** Short prompt shown when the visitor points at the exhibit. */
+  prompt: string
+  /** First-person explanation Jay gives when the visitor opens the exhibit. */
+  explainLine: string
+  /** Which chapter this exhibit should be associated with for navigation. */
+  chapterId?: string
+}
+
+/**
+ * First vertical slice: two connected spaces.
+ *
+ * Room 01 is the Introduction Room. It is the first place the visitor sees.
+ * Room 02 is the first workshop staging space, added as the first connected room.
+ *
+ * The doorway between them is the first interactive door.
+ * The exhibit in Room 02 is the first interactive workstation display.
+ */
+export const jaySlice: {
+  rooms: JaySpace[]
+  doorways: JayDoorway[]
+  exhibits: JayExhibit[]
+  startingRoomId: string
+} = {
+  rooms: [
+    {
+      id: 'intro',
+      kind: 'room',
+      name: 'Introduction Room',
+      chapterId: 'welcome',
+      entryLine: "Welcome. This is where I start.",
+      prompt: "This is the first room.",
+    },
+    {
+      id: 'workshop-01',
+      kind: 'room',
+      name: 'First Workshop Space',
+      chapterId: 'projects',
+      entryLine: "This is the first project space.",
+      prompt: "This is the first workshop room.",
+    },
+    {
+      id: 'studio',
+      kind: 'room',
+      name: 'Personal Studio',
+      chapterId: 'personal',
+      entryLine: "This is my personal space.",
+      prompt: "This is the personal studio.",
+    },
+    {
+      id: 'control',
+      kind: 'room',
+      name: 'Experience Control Room',
+      chapterId: 'experience',
+      entryLine: "This is where I show real work.",
+      prompt: "This is the experience room.",
+    },
+    {
+      id: 'lab',
+      kind: 'room',
+      name: 'Engineering Lab',
+      chapterId: 'engineering',
+      entryLine: "This is the engineering lab.",
+      prompt: "This is the engineering room.",
+    },
+    {
+      id: 'courtyard',
+      kind: 'room',
+      name: 'Contact Courtyard',
+      chapterId: 'contact',
+      entryLine: "This is where we can connect.",
+      prompt: "This is the courtyard.",
+    },
+  ],
+  doorways: [
+    {
+      id: 'door-intro-to-workshop-01',
+      from: 'intro',
+      to: 'workshop-01',
+      x: 4.2,
+      z: 0,
+      prompt: 'Enter the first workshop room.',
+      throughLine: "I'll walk you through the next room.",
+    },
+    {
+      id: 'door-workshop-01-to-personal',
+      from: 'workshop-01',
+      to: 'studio',
+      x: 8.4,
+      z: 1.2,
+      prompt: 'Walk into the personal studio.',
+      throughLine: "Let's look at the personal side next.",
+      chapterId: 'personal',
+    },
+    {
+      id: 'door-personal-to-experience',
+      from: 'studio',
+      to: 'control',
+      x: 12.6,
+      z: 2.4,
+      prompt: 'Enter the experience room.',
+      throughLine: "This is where the professional work lives.",
+      chapterId: 'experience',
+    },
+    {
+      id: 'door-experience-to-engineering',
+      from: 'control',
+      to: 'lab',
+      x: 16.8,
+      z: 3.6,
+      prompt: 'Enter the engineering lab.',
+      throughLine: "This is the engineering side of the work.",
+      chapterId: 'engineering',
+    },
+    {
+      id: 'door-engineering-to-contact',
+      from: 'lab',
+      to: 'courtyard',
+      x: 21.0,
+      z: 4.8,
+      prompt: 'Walk out to the courtyard.',
+      throughLine: "This is where we can close the visit.",
+      chapterId: 'contact',
+    },
+  ],
+  exhibits: [
+    {
+      id: 'exhibit-plantview',
+      roomId: 'workshop-01',
+      x: 1.8,
+      z: -2.4,
+      label: 'PlantView — Line 30 Live Dashboard',
+      prompt: 'Open the PlantView exhibit.',
+      explainLine:
+        "This exhibit shows PlantView, my real-time Line 30 dashboard. I can walk you through the problem, the architecture, and the work.",
+      chapterId: 'projects',
+    },
+    {
+      id: 'exhibit-machine-sensor-api',
+      roomId: 'control',
+      x: 14.3,
+      z: 0.4,
+      label: 'Machine Sensor API — safe repeated imports',
+      prompt: 'Open the Machine Sensor API exhibit.',
+      explainLine:
+        "This exhibit shows the Machine Sensor API. I built the import ledger so the same data can be loaded again without creating duplicates.",
+      chapterId: 'experience',
+    },
+  ],
+  startingRoomId: 'intro',
+}
 
 /**
  * Project-specific narration entries.

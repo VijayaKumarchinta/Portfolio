@@ -3,7 +3,8 @@ import { onBeforeUnmount, onMounted, ref, watch, type WatchStopHandle } from 'vu
 import type * as ThreeNS from 'three'
 import modelUrl from '~/assets/jay/models/jay.glb?url'
 import { useJayJourney } from '~/composables/useJayJourney'
-import { jayChapters, type JayAnimationState } from '~/data/jayStory'
+import { useJayNavigation } from '~/composables/useJayNavigation'
+import { jayChapters, jaySlice, type JayAnimationState } from '~/data/jayStory'
 
 /**
  * Persistent Three.js canvas for Jay.
@@ -17,6 +18,7 @@ import { jayChapters, type JayAnimationState } from '~/data/jayStory'
  */
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const journey = useJayJourney()
+const navigation = useJayNavigation()
 
 const DEG = Math.PI / 180
 const REQUIRED_STATES: JayAnimationState[] = [
@@ -225,6 +227,15 @@ async function initScene(): Promise<void> {
   const camPos = { x: 0, z: 0 }
   let layout: CameraLayout
 
+    let doorTransitionActive = false
+  let doorTransitionPhase: 'approaching' | 'entering' = 'approaching'
+  let doorId: string | null = null
+  let doorTargetX = 0
+  let doorTargetZ = 0
+  let doorRoomId: string | null = null
+  let transitionStartProgress = 0
+  let transitionElapsed = 0
+
   const headWorld = new T.Vector3()
   const projected = new T.Vector3()
   const camLook = new T.Vector3()
@@ -427,8 +438,18 @@ async function initScene(): Promise<void> {
 
     animator.update(dt)
     world.update(dt, elapsed, journey.chapter.value)
-    shadow.position.x = jay.position.x
-    shadow.position.z = jay.position.z
+
+    if (doorTransitionActive) {
+      stepDoorTransition(dt)
+    } else {
+      shadow.position.x = jay.position.x
+      shadow.position.z = jay.position.z
+    }
+
+    if (doorTransitionActive && doorTransitionPhase === 'entering') {
+      // Countdown the entering step in the main loop so the transition ends cleanly.
+      transitionElapsed += dt
+    }
     followLight.position.set(jay.position.x, 2.7, jay.position.z + 1.7)
     followLight.color.set(jayChapters[journey.chapter.value]?.accent ?? '#d79262')
 
@@ -470,6 +491,326 @@ async function initScene(): Promise<void> {
   function stopLoop() {
     if (rafId) window.cancelAnimationFrame(rafId)
     rafId = 0
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pointer interaction for the explorable world (Phase 3 slice)
+  // ---------------------------------------------------------------------------
+  let raycaster: ThreeNS.Raycaster | null = null
+  const pointer = new T.Vector2()
+  let lastPointerEvent: PointerEvent | null = null
+  let activePointerTargetId: string | null = null
+  const pointerTargets: Array<{
+    id: string
+    label: string
+    kind: 'doorway' | 'exhibit'
+    objects: ThreeNS.Object3D[]
+    baseMaterials: ThreeNS.Material[]
+    highlightMaterial: ThreeNS.Material | null
+  }> = []
+  const pointerHighlightObjects: ThreeNS.Mesh[] = []
+
+  function makeHighlightMaterial(color: number): ThreeNS.MeshBasicMaterial {
+    const material = new T.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.18,
+      depthWrite: false,
+      side: T.DoubleSide,
+    })
+    pointerHighlightObjects.push(highlightMeshFromMaterial(material))
+    return material
+  }
+
+  function highlightMeshFromMaterial(material: ThreeNS.MeshBasicMaterial): ThreeNS.Mesh {
+    const mesh = new T.Mesh(new T.SphereGeometry(0.12, 12, 8), material)
+    mesh.visible = false
+    return mesh
+  }
+
+  function registerPointerTarget(
+    id: string,
+    label: string,
+    kind: 'doorway' | 'exhibit',
+    objects: ThreeNS.Object3D[],
+    highlightColor: number,
+  ) {
+    const baseMaterials: ThreeNS.Material[] = []
+    for (const object of objects) {
+      object.traverse((child: ThreeNS.Object3D) => {
+        const mesh = child as ThreeNS.Mesh
+        if (!mesh.isMesh) return
+        const material = mesh.material
+        if (Array.isArray(material)) baseMaterials.push(...material)
+        else if (material) baseMaterials.push(material)
+      })
+    }
+    const highlightMaterial = makeHighlightMaterial(highlightColor)
+    pointerTargets.push({
+      id,
+      label,
+      kind,
+      objects,
+      baseMaterials,
+      highlightMaterial,
+    })
+  }
+
+  function updatePointerTargets() {
+    if (!lastPointerEvent || !raycaster) return
+    const rect = canvasEl.getBoundingClientRect()
+    const x = ((lastPointerEvent.clientX - rect.left) / rect.width) * 2 - 1
+    const y = -((lastPointerEvent.clientY - rect.top) / rect.height) * 2 + 1
+    pointer.set(x, y)
+
+    if (!raycaster) return
+    raycaster.setFromCamera(pointer, camera)
+
+    const allObjects: ThreeNS.Object3D[] = []
+    for (const target of pointerTargets) {
+      allObjects.push(...target.objects)
+    }
+
+    const intersects = raycaster.intersectObjects(allObjects, true)
+    let hitId: string | null = null
+
+    for (const target of pointerTargets) {
+      let localHit = false
+      for (const object of target.objects) {
+        if (intersects.some((item: ThreeNS.Intersection) => item.object === object || item.object.parent === object)) {
+          localHit = true
+          break
+        }
+      }
+      if (localHit) {
+        hitId = target.id
+        break
+      }
+    }
+
+    if (hitId === activePointerTargetId) return
+
+    // Clear previous highlight.
+    for (const mesh of pointerHighlightObjects) {
+      mesh.visible = false
+    }
+    activePointerTargetId = null
+
+    if (hitId) {
+      const target = pointerTargets.find((item) => item.id === hitId)
+      if (target) {
+        activePointerTargetId = target.id
+        for (const object of target.objects) {
+          object.traverse((child: ThreeNS.Object3D) => {
+            const mesh = child as ThreeNS.Mesh
+            if (!mesh.isMesh) return
+            if (mesh.material === target.highlightMaterial || Array.isArray(mesh.material)) {
+              // keep existing highlight wiring simple:
+              // treat highlight presence as per-target, not per-material, for the slice.
+            }
+          })
+        }
+        for (const mesh of pointerHighlightObjects) {
+          const firstObject = target.objects[0]
+          if (!firstObject) break
+          mesh.visible = true
+          mesh.position.copy(firstObject.position)
+          break
+        }
+        const canvasStyle = canvas?.style
+        if (canvasStyle) canvasStyle.cursor = 'pointer'
+      }
+    } else {
+      const canvasStyle = canvas?.style
+      if (canvasStyle) canvasStyle.cursor = 'default'
+    }
+  }
+
+  function handlePointerTargetClick(targetId: string) {
+    const door = jaySlice.doorways.find((item) => item.id === targetId)
+    if (door) {
+      if (doorTransitionActive) return
+      doorTransitionActive = true
+      doorTransitionPhase = 'approaching'
+      doorId = door.id
+      doorTargetX = door.x
+      doorTargetZ = door.z
+      doorRoomId = door.to
+      transitionStartProgress = currentProgress
+      transitionElapsed = 0
+      navigation.startDoorTransition(door)
+      navigation.setState('approaching')
+      return
+    }
+    const exhibit = jaySlice.exhibits.find((item) => item.id === targetId)
+    if (exhibit) {
+      navigation.selectExhibit(exhibit)
+      return
+    }
+  }
+
+  function roomAccentForChapterId(chapterId: string | undefined): number {
+    if (!chapterId) return new T.Color('#d79262').getHex()
+    const index = jayChapters.findIndex((item) => item.id === chapterId)
+    const accent = jayChapters[index]?.accent ?? '#d79262'
+    return new T.Color(accent).getHex()
+  }
+
+  function initPointerInteraction() {
+    const introPanelColor = new T.Color(jaySlice.rooms[0]?.entryLine ? '#d79262' : '#d79262').getHex()
+    const workshopPanelColor = new T.Color('#c47c5a').getHex()
+
+    // The first door is represented by the gateway arch at the intro station
+    // for this slice. Its position comes from jaySlice.doorways.
+    const door = jaySlice.doorways[0]
+    if (door) {
+      const targetGroup = new T.Group()
+      targetGroup.position.set(door.x, 1.2, door.z)
+      const arch = new T.Mesh(
+        new T.TorusGeometry(0.55, 0.05, 8, 24),
+        new T.MeshBasicMaterial({
+          color: workshopPanelColor,
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false,
+        }),
+      )
+      arch.rotation.x = Math.PI / 2
+      targetGroup.add(arch)
+      scene.add(targetGroup)
+      registerPointerTarget(door.id, 'Enter the first workshop room', 'doorway', [targetGroup], workshopPanelColor)
+    }
+
+    for (let i = 1; i < jaySlice.doorways.length; i += 1) {
+      const next = jaySlice.doorways[i]
+      if (!next) continue
+      const targetGroup = new T.Group()
+      targetGroup.position.set(next.x, 1.2, next.z)
+      const arch = new T.Mesh(
+        new T.TorusGeometry(0.55, 0.05, 8, 24),
+        new T.MeshBasicMaterial({
+          color: roomAccentForChapterId(next.chapterId),
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false,
+        }),
+      )
+      arch.rotation.x = Math.PI / 2
+      targetGroup.add(arch)
+      scene.add(targetGroup)
+      registerPointerTarget(
+        next.id,
+        next.prompt,
+        'doorway',
+        [targetGroup],
+        roomAccentForChapterId(next.chapterId),
+      )
+    }
+
+    for (const exhibit of jaySlice.exhibits) {
+      const exhibitGroup = new T.Group()
+      exhibitGroup.position.set(exhibit.x, 0.6, exhibit.z)
+      const base = new T.Mesh(
+        new T.CylinderGeometry(0.28, 0.34, 0.08, 16),
+        new T.MeshStandardMaterial({
+          color: 0x2a241d,
+          metalness: 0.6,
+          roughness: 0.45,
+        }),
+      )
+      base.position.y = 0.04
+      exhibitGroup.add(base)
+      const screen = new T.Mesh(
+        new T.PlaneGeometry(0.5, 0.4),
+        new T.MeshBasicMaterial({
+          color: 0x1c1712,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+          side: T.DoubleSide,
+        }),
+      )
+      screen.position.y = 0.45
+      exhibitGroup.add(screen)
+      scene.add(exhibitGroup)
+      registerPointerTarget(
+        exhibit.id,
+        exhibit.label,
+        'exhibit',
+        [exhibitGroup],
+        roomAccentForChapterId(exhibit.chapterId),
+      )
+    }
+  }
+
+  function stepDoorTransition(dt: number) {
+    transitionElapsed += dt
+    const target = pathMod.sampleJayPath(currentProgress)
+
+    if (doorTransitionPhase === 'approaching') {
+      // Move Jay toward the doorway along the current path until he is close enough
+      // to begin the doorway crossing.
+      const doorApproachDist = 1.4
+      const distToDoor = Math.hypot(target.x - doorTargetX, target.z - doorTargetZ)
+
+      if (distToDoor <= doorApproachDist) {
+        doorTransitionPhase = 'entering'
+        navigation.setState('entering')
+        // Prepare the cut once Jay is at the doorway.
+        camPos.x = doorTargetX
+        camPos.z = doorTargetZ
+        camReady = false
+        updateCamera(true)
+        return
+      }
+
+      // Walk Jay toward the door target along the existing path sampling.
+      const approachT = clamp01(transitionElapsed / 2.2)
+      const approached = pathMod.sampleJayPath(transitionStartProgress + approachT * 0.4)
+      jay.position.set(approached.x, pathMod.JAY_GROUND_Y, approached.z)
+
+      const facingYaw = Math.atan2(approached.dirX, approached.dirZ)
+      const yawDiff = wrapAngle(facingYaw - yaw)
+      yaw = wrapAngle(yaw + yawDiff * (1 - Math.exp(-9 * dt)))
+      jay.rotation.y = yaw
+
+      animator.play('walk', { loop: true, timeScale: clamp(transitionElapsed / 1.6, 0.75, 1.6) })
+      journey.setAnimationState('walk')
+      return
+    }
+
+    if (doorTransitionPhase === 'entering') {
+      // Cross the threshold into the next room.
+      const enterT = clamp01(transitionElapsed / 1.4)
+      const entered = pathMod.sampleJayPath(currentProgress + enterT * 0.4)
+      jay.position.set(entered.x, pathMod.JAY_GROUND_Y, entered.z)
+
+      const facingYaw = Math.atan2(entered.dirX, entered.dirZ)
+      const yawDiff = wrapAngle(facingYaw - yaw)
+      yaw = wrapAngle(yaw + yawDiff * (1 - Math.exp(-9 * dt)))
+      jay.rotation.y = yaw
+
+      animator.play('walk', { loop: true, timeScale: clamp(transitionElapsed / 1.2, 0.75, 1.6) })
+      journey.setAnimationState('walk')
+
+      if (enterT >= 1) {
+        // Finish the transition.
+        doorTransitionActive = false
+        const resolvedRoom = doorRoomId ?? jaySlice.doorways.find((item) => item.id === doorId)?.to ?? 'workshop-01'
+        doorId = null
+        navigation.finishDoorTransition(resolvedRoom)
+        navigation.setState('idle')
+        currentProgress = clamp(currentProgress + 0.4, 0, 1)
+        cancelReactions()
+        startReactions(journey.chapter.value)
+        const station = pathMod.stationForChapter(journey.chapter.value)
+        camPos.x = station.x
+        camPos.z = station.z
+        camReady = false
+        updateCamera(true)
+        return
+      }
+    }
   }
 
   function renderStatic() {
@@ -538,6 +879,21 @@ async function initScene(): Promise<void> {
     if (!disposed) journey.setRenderStatus('failed')
   }
 
+  function onPointerMove(event: PointerEvent) {
+    if (disposed || contextLost) return
+    if (!canvas) return
+    lastPointerEvent = event
+    updatePointerTargets()
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    if (disposed || contextLost) return
+    if (!canvas) return
+    if (activePointerTargetId) {
+      handlePointerTargetClick(activePointerTargetId)
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Boot
   // ---------------------------------------------------------------------------
@@ -570,11 +926,15 @@ async function initScene(): Promise<void> {
   document.addEventListener('visibilitychange', onVisibility)
   canvas.addEventListener('webglcontextlost', onContextLost)
 
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('pointerdown', onPointerDown, { passive: true })
+
   journey.setRenderStatus('ready')
   if (!journey.paused.value && !journey.reducedMotion.value) {
     startEntrance()
   }
   syncMode()
+  initPointerInteraction()
 
   teardown = () => {
     stopLoop()
@@ -583,6 +943,8 @@ async function initScene(): Promise<void> {
     window.removeEventListener('resize', onResize)
     document.removeEventListener('visibilitychange', onVisibility)
     canvas.removeEventListener('webglcontextlost', onContextLost)
+    window.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('pointerdown', onPointerDown)
     animator.onFinished = null
     animator.dispose()
     mixer.stopAllAction()
@@ -608,6 +970,10 @@ async function initScene(): Promise<void> {
     renderer.dispose()
     journey.clearAnchor()
     journey.setAnimationState('idle')
+    raycaster = null
+    pointerTargets.length = 0
+    activePointerTargetId = null
+    pointerHighlightObjects.length = 0
   }
 }
 </script>
