@@ -420,11 +420,11 @@ onBeforeUnmount(() => {
 <style scoped>
 .site-background {
   --bg-intensity: 1;
-  --domain-iot: var(--color-accent);
-  --domain-backend: var(--color-cyan);
-  --domain-ai: #c9a27a;
-  --domain-data: var(--color-warn);
-  --domain-shared: #e9dfcd;
+  --domain-iot: var(--color-warn);
+  --domain-backend: var(--color-accent);
+  --domain-ai: #a96a3f;
+  --domain-data: #6f7d6c;
+  --domain-shared: #8a7860;
 
   position: fixed;
   inset: 0;
@@ -434,14 +434,14 @@ onBeforeUnmount(() => {
   background: var(--color-bg-2);
 }
 
-/* Soft reading scrim keeps blueprint detail away from body copy. */
-.site-background::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 64% 60% at 50% 42%, rgba(15, 13, 11, 0.55) 0%, rgba(15, 13, 11, 0.28) 56%, transparent 100%);
-}
+  /* Soft reading scrim keeps blueprint detail away from body copy. */
+  .site-background::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 70% 55% at 50% 30%, rgba(255, 250, 240, 0.55) 0%, rgba(255, 250, 240, 0.18) 52%, transparent 100%);
+  }
 
 .bg-layer {
   position: absolute;
@@ -454,9 +454,9 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(1100px 560px at 78% -8%, rgba(215, 146, 98, 0.11), transparent 62%),
-    radial-gradient(820px 460px at -8% 28%, rgba(134, 176, 168, 0.07), transparent 60%),
-    linear-gradient(180deg, #0f0d0b, var(--color-bg) 55%, #0f0d0b);
+    radial-gradient(1100px 520px at 78% -6%, rgba(169, 106, 63, 0.18), transparent 62%),
+    radial-gradient(900px 520px at -6% 30%, rgba(111, 125, 108, 0.18), transparent 62%),
+    linear-gradient(180deg, #f6efe1, var(--color-bg-2) 55%, #efe6d2);
 }
 
 /* 2. Ambient glow */
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
   right: -18vmax;
   width: 64vmax;
   height: 64vmax;
-  background: radial-gradient(closest-side, rgba(215, 146, 98, 0.16), transparent 70%);
+  background: radial-gradient(closest-side, rgba(111, 125, 108, 0.22), transparent 70%);
   animation: bg-drift-a 24s ease-in-out infinite alternate;
 }
 
@@ -480,7 +480,7 @@ onBeforeUnmount(() => {
   left: -18vmax;
   width: 48vmax;
   height: 48vmax;
-  background: radial-gradient(closest-side, rgba(134, 176, 168, 0.12), transparent 70%);
+  background: radial-gradient(closest-side, rgba(169, 106, 63, 0.2), transparent 70%);
   animation: bg-drift-b 28s ease-in-out infinite alternate;
 }
 
@@ -507,19 +507,22 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(236, 224, 204, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 224, 204, 0.05) 1px, transparent 1px),
-    linear-gradient(rgba(236, 224, 204, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 224, 204, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(42, 37, 32, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42, 37, 32, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(42, 37, 32, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(42, 37, 32, 0.035) 1px, transparent 1px);
   background-size: 56px 56px, 56px 56px, 224px 224px, 224px 224px;
   -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 20%, transparent 82%);
   mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 20%, transparent 82%);
 }
 
 /* 4. Blueprint */
-.bg-blueprint {
-  opacity: calc(0.46 * var(--bg-intensity, 1));
+  .bg-blueprint {
+
+  opacity: calc(0.5 * var(--bg-intensity, 1));
+
   transition: opacity 0.5s ease;
+
 }
 
 .blueprint {
@@ -531,6 +534,7 @@ onBeforeUnmount(() => {
 
 .blueprint--compact {
   display: none;
+  background: rgba(228, 220, 201, 0.05);
 }
 
 .bp-domain {
@@ -605,8 +609,8 @@ onBeforeUnmount(() => {
 .bp-label--hub {
   font-size: 12px;
   letter-spacing: 0.12em;
-  fill: var(--color-ink-soft);
-  opacity: 0.55;
+  fill: var(--color-ink);
+  opacity: 0.7;
   text-transform: uppercase;
 }
 
@@ -654,9 +658,25 @@ onBeforeUnmount(() => {
   opacity: 0.4;
 }
 
-.bp-compact-dot {
+  .bp-compact-dot {
+
   fill: var(--domain-color);
+
 }
+
+
+
+  .bp-compact-ring {
+
+    fill: none;
+
+    stroke: var(--domain-color);
+
+    stroke-width: 1;
+
+    opacity: 0.5;
+
+  }
 
 /* Section / project focus: keep the active domain and the shared hub bright */
 .site-background[data-focus='iot'] .bp-domain:not(.bp-iot):not(.bp-shared),
@@ -711,7 +731,7 @@ onBeforeUnmount(() => {
   position: absolute;
   width: 18px;
   height: 18px;
-  border: 0 solid color-mix(in srgb, var(--color-accent) 38%, transparent);
+  border: 0 solid color-mix(in srgb, var(--color-accent) 52%, transparent);
 }
 
 .bg-corner--tl {
@@ -747,7 +767,7 @@ onBeforeUnmount(() => {
   top: 50%;
   width: 10px;
   height: 1px;
-  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 60%, transparent);
 }
 
 .bg-tick--left {
@@ -799,17 +819,17 @@ onBeforeUnmount(() => {
     display: none;
   }
 
-  .bg-grid__pattern {
+    .bg-grid__pattern {
     background-image:
-      linear-gradient(rgba(236, 224, 204, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(236, 224, 204, 0.04) 1px, transparent 1px);
+      linear-gradient(rgba(42, 37, 32, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42, 37, 32, 0.05) 1px, transparent 1px);
     background-size: 44px 44px, 44px 44px;
     -webkit-mask-image: radial-gradient(ellipse 100% 70% at 50% 30%, #000 25%, transparent 85%);
     mask-image: radial-gradient(ellipse 100% 70% at 50% 30%, #000 25%, transparent 85%);
   }
 
   .site-background::after {
-    background: linear-gradient(180deg, rgba(15, 13, 11, 0.35), rgba(15, 13, 11, 0.55));
+    background: linear-gradient(180deg, rgba(255, 250, 240, 0.4), rgba(255, 250, 240, 0.12));
   }
 
   .bg-blueprint {

@@ -10,11 +10,11 @@ import { projects } from '~/data/portfolio'
  *
  * The scene projects Jay's head to viewport pixels and writes the anchor to the
  * shared journey state; this component clamps the panel around that anchor so
- * the words come from where Jay stands. When the visitor focuses a project or a
- * skill group, the panel switches to that item's explanation.
+ * the words come from where Jay stands. The current journey uses chapter-entry
+ * narration only; it does not switch to project or skill explanations.
  */
 const journey = useJayJourney()
-const { anchor, activeChapter, bubbleVisible, totalChapters, skipped, narrationFocus } = journey
+const { anchor, activeChapter, bubbleVisible, totalChapters, skipped } = journey
 
 type BubbleSide = 'bottom' | 'top' | 'right'
 
@@ -27,39 +27,12 @@ let observer: ResizeObserver | null = null
 const totalLabel = computed(() => String(totalChapters).padStart(2, '0'))
 const visible = computed(() => !skipped.value && anchor.value.ready)
 
-const focusEntry = computed(() => {
-  const focus = narrationFocus.value
-  if (!focus) return null
-  if (focus.kind === 'project') {
-    const entry = projectNarration[focus.id]
-    if (!entry) return null
-    const project = projects.find((item) => item.id === focus.id)
-    return {
-      key: `project:${focus.id}`,
-      heading: entry.heading,
-      text: entry.text,
-      meta: `Project ${project?.index ?? ''} · ${activeChapter.value.identifier}`,
-    }
-  }
-  const entry = skillNarration[focus.id]
-  if (!entry) return null
-  return {
-    key: `skill:${focus.id}`,
-    heading: entry.heading,
-    text: entry.text,
-    meta: `Skill group ${focus.id} · ${activeChapter.value.identifier}`,
-  }
-})
-
-const item = computed(
-  () =>
-    focusEntry.value ?? {
-      key: `chapter:${activeChapter.value.id}`,
-      heading: activeChapter.value.heading,
-      text: activeChapter.value.dialogue,
-      meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
-    },
-)
+const item = computed(() => ({
+  key: `chapter:${activeChapter.value.id}`,
+  heading: activeChapter.value.heading,
+  text: activeChapter.value.dialogue,
+  meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
+}))
 
 const bubbleStyle = computed(() => ({
   transform: `translate3d(${pos.value.left}px, ${pos.value.top}px, 0)`,

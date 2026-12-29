@@ -8,11 +8,12 @@ useRevealAnimations(root)
     <HeroSection />
     <AboutSection />
     <FocusSection />
+    <EducationSection />
     <ExperienceSection />
     <ProjectsSection />
     <SkillsSection />
     <ApproachSection />
-    <EducationSection />
+    <CertificationsSection />
     <ContactSection />
   </div>
 </template>

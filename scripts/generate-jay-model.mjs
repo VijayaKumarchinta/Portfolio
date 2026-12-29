@@ -32,53 +32,54 @@ const OUT_FILE = path.join(OUT_DIR, 'jay.glb')
 // ---------------------------------------------------------------------------
 // Materials
 // ---------------------------------------------------------------------------
-// Palette: warm basalt and bronze shell, copper accents, verdigris details,
-// and warm ivory eyes. It matches the "Basalt & Copper" website theme.
+// Palette: porcelain and mineral school. Warm porcelain shell, mineral-
+// joint shading, terracotta and olive accents, and calm ivory eyes. It
+// matches the "Porcelain & Mineral" website theme.
 const mat = {
-  charcoal: new THREE.MeshStandardMaterial({ name: 'JayCharcoal', color: 0x2c2824, metalness: 0.7, roughness: 0.46 }),
-  shell: new THREE.MeshStandardMaterial({ name: 'JayShell', color: 0x4a4239, metalness: 0.6, roughness: 0.38 }),
-  joint: new THREE.MeshStandardMaterial({ name: 'JayJoint', color: 0x191612, metalness: 0.5, roughness: 0.6 }),
+  charcoal: new THREE.MeshStandardMaterial({ name: 'JayCharcoal', color: 0x8a7c68, metalness: 0.08, roughness: 0.55 }),
+  shell: new THREE.MeshStandardMaterial({ name: 'JayShell', color: 0xe6dcc4, metalness: 0.05, roughness: 0.5 }),
+  joint: new THREE.MeshStandardMaterial({ name: 'JayJoint', color: 0x7a6c58, metalness: 0.1, roughness: 0.6 }),
   visor: new THREE.MeshStandardMaterial({
     name: 'JayVisor',
-    color: 0x090706,
-    metalness: 0.92,
-    roughness: 0.08,
-    emissive: 0x2a1c10,
-    emissiveIntensity: 0.55,
+    color: 0x2a2520,
+    metalness: 0.35,
+    roughness: 0.35,
+    emissive: 0x2a2520,
+    emissiveIntensity: 0.15,
   }),
   eye: new THREE.MeshStandardMaterial({
     name: 'JayEye',
-    color: 0xffd9a0,
-    emissive: 0xf2b46a,
-    emissiveIntensity: 2.0,
-    metalness: 0.1,
-    roughness: 0.3,
+    color: 0xfff3e2,
+    emissive: 0xfff3e2,
+    emissiveIntensity: 0.25,
+    metalness: 0.05,
+    roughness: 0.2,
   }),
   accent: new THREE.MeshStandardMaterial({
     name: 'JayAccent',
-    color: 0xd79262,
-    emissive: 0x9a5a30,
-    emissiveIntensity: 1.0,
-    metalness: 0.32,
-    roughness: 0.42,
+    color: 0xa96a3f,
+    emissive: 0x6b4226,
+    emissiveIntensity: 0.35,
+    metalness: 0.12,
+    roughness: 0.5,
   }),
   cyan: new THREE.MeshStandardMaterial({
     name: 'JayVerdigris',
-    color: 0x86b0a8,
-    emissive: 0x3f7d76,
-    emissiveIntensity: 0.9,
-    metalness: 0.3,
-    roughness: 0.4,
+    color: 0x6f7d6c,
+    emissive: 0x465042,
+    emissiveIntensity: 0.3,
+    metalness: 0.12,
+    roughness: 0.55,
   }),
   amber: new THREE.MeshStandardMaterial({
     name: 'JayAmber',
-    color: 0xe8c07a,
-    emissive: 0xb9862c,
-    emissiveIntensity: 0.8,
-    metalness: 0.3,
-    roughness: 0.45,
+    color: 0xc28a52,
+    emissive: 0x7c5228,
+    emissiveIntensity: 0.3,
+    metalness: 0.12,
+    roughness: 0.55,
   }),
-  glove: new THREE.MeshStandardMaterial({ name: 'JayGlove', color: 0xd8cfc0, metalness: 0.35, roughness: 0.5 }),
+  glove: new THREE.MeshStandardMaterial({ name: 'JayGlove', color: 0xe3dac8, metalness: 0.05, roughness: 0.6 }),
 }
 
 function mesh(geometry, material, name, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1]) {

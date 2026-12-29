@@ -70,7 +70,7 @@ onBeforeUnmount(() => {
   <header
     ref="headerEl"
     class="fixed inset-x-0 top-0 z-50 transition-colors duration-300"
-    :class="scrolled || menuOpen ? 'border-b border-line bg-bg/92 backdrop-blur-lg' : 'bg-transparent'"
+    :class="scrolled || menuOpen ? 'border-b border-line bg-bg/92 blur-lg' : 'bg-transparent'"
   >
     <div class="shell flex h-[72px] items-center justify-between gap-3">
       <a
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
       <nav
         v-show="menuOpen"
         id="mobile-navigation"
-        class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-bg/96 backdrop-blur-xl xl:hidden"
+        class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-bg/96 blur-xl xl:hidden"
         aria-label="Mobile section navigation"
       >
         <div class="shell flex flex-col gap-5 py-4">

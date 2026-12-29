@@ -13,7 +13,9 @@ export type JayAnimationState =
   | 'think'
   | 'farewell'
 
-export type JayStationKind = 'beacon' | 'stack' | 'panels' | 'network' | 'archive' | 'portal'
+export type JayStationKind = 'beacon' | 'studio' | 'control' | 'workshop' | 'lab' | 'courtyard'
+  | 'stack' | 'panels' | 'network' | 'archive'
+ | 'archive'
 
 export interface JayChapter {
   /** Stable story id, independent of the page section ids. */
@@ -35,7 +37,7 @@ export interface JayChapter {
   primarySectionId: string
   /** Short contextual heading shown in the narration panel. */
   heading: string
-  /** First-person contextual line Jay says while this chapter is active. */
+  /** First-person contextual line Jay says when entering this chapter. */
   dialogue: string
   /** Short non-looping reactions Jay plays when arriving at this station. */
   arrivalStates: JayAnimationState[]
@@ -58,16 +60,19 @@ export interface JayNarrationEntry {
  * Jay's six-chapter journey. Jay is the visual narrator for Vijayakumar and
  * always speaks in the first person.
  *
- * The existing page order is Hero -> About -> Focus -> Experience -> Projects ->
- * Skills -> Approach -> Education -> Contact. Chapters follow that order so Jay
- * always moves forward or backward with the page:
- *   01 Welcome    (Hero)
- *   02 About      (About, Focus, Experience)
- *   03 Projects   (Projects)
- *   04 Skills     (Skills, Approach)
- *   05 Education  (Education)
- *   06 Contact    (Contact)
- * Every section id is owned by exactly one chapter.
+ * The page order is Hero, About, Focus, Education, Experience, Projects,
+ * Skills, Approach, Certifications, Contact. Every section id is owned by
+ * exactly one chapter, so Jay always moves forward or backward with the page:
+ *   01 Arrival      (top)
+ *   02 Personal    (about, focus, education)
+ *   03 Experience  (experience)
+ *   04 Projects    (projects)
+ *   05 Engineering (skills, approach, certifications)
+ *   06 Contact     (contact)
+ *
+ * Narration is chapter-entry only. Jay says one short line when a chapter
+ * becomes active. He does not narrate project hover, project focus, skill
+ * hover, skill focus, camera movement, or door transitions.
  */
 export const jayChapters: JayChapter[] = [
   {
@@ -81,109 +86,106 @@ export const jayChapters: JayChapter[] = [
     sectionIds: ['top'],
     primarySectionId: 'top',
     heading: "Hi, I'm Vijayakumar.",
-    dialogue:
-      "Hi, I'm Vijayakumar. I work across backend development, data engineering, and AI-integrated applications. I like turning data and technical ideas into systems people can rely on. Let me show you what I've built.",
+    dialogue: "Hi, I'm Vijayakumar. Welcome.",
     arrivalStates: ['wave'],
     accent: '#d79262',
     stationKind: 'beacon',
     panelTags: ['Backend & Data Engineer', 'Python · SQL', 'Scroll to walk'],
   },
   {
-    id: 'about',
+    id: 'personal',
     number: '02',
-    title: 'About Me',
+    title: 'Personal',
     identifier: 'SYSTEM / PROFILE',
-    eyebrow: 'PROFILE',
-    navLabel: 'About',
-    milestoneLabel: 'About',
-    sectionIds: ['about', 'focus', 'experience'],
+    eyebrow: 'PERSONAL',
+    navLabel: 'Personal',
+    milestoneLabel: 'Personal',
+    sectionIds: ['about', 'focus', 'education'],
     primarySectionId: 'about',
     heading: 'I build what works behind the scenes.',
-    dialogue:
-      "I enjoy the parts of an application that work behind the scenes: APIs, databases, data processing, and integrations. I also like building interfaces that make that information easier to understand. My degree is in Data Science and Big Data Analytics, and I've worked on backend and IIoT systems in two internships.",
+    dialogue: "I'm a Data Science graduate focused on backend systems.",
     arrivalStates: ['lookAtVisitor'],
     accent: '#86b0a8',
-    stationKind: 'stack',
-    panelTags: ['About', 'Technical focus', 'Experience'],
+    stationKind: 'studio',
+    panelTags: ['About', 'Focus', 'Education'],
+  },
+  {
+    id: 'experience',
+    number: '03',
+    title: 'Experience',
+    identifier: 'SYSTEM / PROFESSIONAL_WORK',
+    eyebrow: 'EXPERIENCE',
+    navLabel: 'Experience',
+    milestoneLabel: 'Experience',
+    sectionIds: ['experience'],
+    primarySectionId: 'experience',
+    heading: 'I build APIs, data pipelines and IIoT systems.',
+    dialogue: "I build APIs, data pipelines and IIoT systems.",
+    arrivalStates: ['lookAtVisitor'],
+    accent: '#e0b673',
+    stationKind: 'control',
+    panelTags: ['Backend', 'IIoT', 'Data pipelines'],
   },
   {
     id: 'projects',
-    number: '03',
+    number: '04',
     title: 'Projects',
     identifier: 'SYSTEM / PROJECT_DIRECTORY',
-    eyebrow: 'PROJECT_DIRECTORY',
+    eyebrow: 'PROJECTS',
     navLabel: 'Projects',
     milestoneLabel: 'Projects',
     sectionIds: ['projects'],
     primarySectionId: 'projects',
-    heading: 'The work, and how I built it.',
-    dialogue:
-      "These are the systems I've built. Each one started with a real problem: live factory readings that had to stay reliable, sensor imports that had to be safe to repeat, and documents that needed grounded answers. Hover or focus a project and I'll explain the engineering behind it.",
+    heading: "Here are a few systems I have built.",
+    dialogue: "Here are a few systems I have built.",
     arrivalStates: ['point'],
-    accent: '#e0b673',
-    stationKind: 'panels',
+    accent: '#c47c5a',
+    stationKind: 'workshop',
     panelTags: ['PlantView', 'Machine Sensor API', '6 projects'],
   },
   {
-    id: 'skills',
-    number: '04',
-    title: 'Technical Skills',
-    identifier: 'SYSTEM / TECHNICAL_CAPABILITIES',
-    eyebrow: 'TECHNICAL_CAPABILITIES',
-    navLabel: 'Skills',
-    milestoneLabel: 'Skills',
-    sectionIds: ['skills', 'approach'],
-    primarySectionId: 'skills',
-    heading: 'The tools, and what I build with them.',
-    dialogue:
-      "I don't think of skills as a list of logos. Python is where most of my backend and data work happens, PostgreSQL keeps structured data consistent, and Flask is how I expose it. Focus a skill group and I'll tell you where I use it and what I've built with it.",
-    arrivalStates: ['think'],
-    accent: '#a9b8b4',
-    stationKind: 'network',
-    panelTags: ['Python · SQL', 'PostgreSQL', 'Flask · Vue'],
-  },
-  {
-    id: 'education',
+    id: 'engineering',
     number: '05',
-    title: 'Education and Certifications',
-    identifier: 'SYSTEM / ACADEMIC_RECORDS',
-    eyebrow: 'ACADEMIC_RECORDS',
-    navLabel: 'Education',
-    milestoneLabel: 'Education',
-    sectionIds: ['education'],
-    primarySectionId: 'education',
-    heading: 'Where the fundamentals came from.',
-    dialogue:
-      "My degree is a B.Tech in Data Science and Big Data Analytics from KL University, completed with a CGPA of 8.8 out of 10. The certifications in cloud, AI, and automation came alongside the projects, and I try to keep learning close to real building work.",
-    arrivalStates: ['lookAround', 'lookAtVisitor'],
-    accent: '#c9b08a',
-    stationKind: 'archive',
-    panelTags: ['B.Tech', 'CGPA 8.8', '3 certifications'],
+    title: 'Engineering',
+    identifier: 'SYSTEM / ENGINEERING',
+    eyebrow: 'ENGINEERING',
+    navLabel: 'Engineering',
+    milestoneLabel: 'Engineering',
+    sectionIds: ['skills', 'approach', 'certifications'],
+    primarySectionId: 'skills',
+    heading: 'I connect reliable data, backend and application layers.',
+    dialogue: "I connect reliable data, backend and application layers.",
+    arrivalStates: ['think'],
+    accent: '#6f9690',
+    stationKind: 'lab',
+    panelTags: ['Python · SQL', 'PostgreSQL', 'Flask · Vue'],
   },
   {
     id: 'contact',
     number: '06',
     title: 'Contact',
     identifier: 'SYSTEM / CONNECTION_ESTABLISHED',
-    eyebrow: 'CONNECTION_ESTABLISHED',
+    eyebrow: 'CONTACT',
     navLabel: 'Contact',
     milestoneLabel: 'Contact',
     sectionIds: ['contact'],
     primarySectionId: 'contact',
-    heading: "Let's build something reliable.",
-    dialogue:
-      "That was a quick look at what I've been building and the technologies I've been exploring. If something here fits a role or a project you have in mind, I'd be happy to connect and talk about it. My email, GitHub, LinkedIn, phone, and resume are all here.",
+    heading: "Thanks for exploring. Let's connect.",
+    dialogue: "Thanks for exploring. Let's connect.",
     arrivalStates: ['farewell'],
-    accent: '#d79262',
-    stationKind: 'portal',
+    accent: '#6f9690',
+    stationKind: 'courtyard',
     panelTags: ['Email', 'LinkedIn', 'Resume'],
   },
 ]
 
 /**
- * Project-specific narration, keyed by project id.
- * Facts come from the verified content in app/data/portfolio.ts and the
- * public repositories; do not add claims that are not supported there.
+ * Project-specific narration entries.
+ * 
+ * Retained as reference content for the project case studies, but the current
+ * journey does not narrate project hover or project focus. Narration is chapter-
+ * entry only. If project narration support is re-added later, keep it strictly
+ * optional and controlled, not automatic.
  */
 export const projectNarration: Record<string, JayNarrationEntry> = {
   plantview: {
@@ -213,8 +215,10 @@ export const projectNarration: Record<string, JayNarrationEntry> = {
 }
 
 /**
- * Skill-category narration, keyed by the skill group index in portfolio.ts.
- * Each entry explains what the tools mean in practice and where they appear.
+ * Skill-category narration entries.
+ **
+ * Retained as reference content for the skills section, but the current journey
+ * does not narrate skill hover or skill focus. Narration is chapter-entry only.
  */
 export const skillNarration: Record<string, JayNarrationEntry> = {
   '01': {
@@ -223,15 +227,15 @@ export const skillNarration: Record<string, JayNarrationEntry> = {
   },
   '02': {
     heading: 'Backend & APIs — Flask in practice',
-    text: "Flask is my backend framework of choice. I've used it for REST APIs, Flask-SocketIO for real-time dashboard updates, and SQLAlchemy with parameterized queries for database access. In OrderSync I added JWT authentication and database-enforced roles to keep access rules in one place.",
+    text: 'Flask is my backend framework of choice. I have used it for REST APIs, Flask-SocketIO for real-time dashboard updates, and SQLAlchemy with parameterized queries for database access. In OrderSync I added JWT authentication and database-enforced roles to keep access rules in one place.',
   },
   '03': {
     heading: 'Databases — PostgreSQL as the source of truth',
-    text: "PostgreSQL is my main database. I've worked with relational schema design, indexing, transactions, joins, and aggregations, plus pgvector in the RAG project to store embeddings and search them. On Sales Analytics I used Cloudflare D1 for serverless storage.",
+    text: 'PostgreSQL is my main database. I have worked with relational schema design, indexing, transactions, joins, and aggregations, plus pgvector in the RAG project to store embeddings and search them. On Sales Analytics I used Cloudflare D1 for serverless storage.',
   },
   '04': {
     heading: 'Data & messaging — starting from messy inputs',
-    text: "Most of my data work starts with messy inputs. I've used pandas and Parquet for preprocessing, MQTT for industrial telemetry, and WebSockets for live updates. In Machine Sensor API and PlantView, the important part was validating rows and avoiding duplicates.",
+    text: 'Most of my data work starts with messy inputs. I have used pandas and Parquet for preprocessing, MQTT for industrial telemetry, and WebSockets for live updates. In Machine Sensor API and PlantView, the important part was validating rows and avoiding duplicates.',
   },
   '05': {
     heading: 'Frontend — dashboards built for data',
@@ -243,7 +247,7 @@ export const skillNarration: Record<string, JayNarrationEntry> = {
   },
   '07': {
     heading: 'Cloud, DevOps & testing — shipping carefully',
-    text: "I use Git and GitHub for version control and GitHub Actions for CI/CD. I've deployed on Cloudflare Workers and Pages, write pytest suites, and test APIs with Postman. I also hold the AWS Certified Cloud Practitioner certification.",
+    text: 'I use Git and GitHub for version control and GitHub Actions for CI/CD. I have deployed on Cloudflare Workers and Pages, write pytest suites, and test APIs with Postman. I also hold the AWS Certified Cloud Practitioner certification.',
   },
 }
 

@@ -2,22 +2,18 @@
 import { ref } from 'vue'
 import { projectTheme } from '~/data/background'
 import { useBackgroundFocus } from '~/composables/useBackgroundFocus'
-import { useJayJourney } from '~/composables/useJayJourney'
 import type { Project } from '~/types/portfolio'
 
 const props = defineProps<{ project: Project }>()
 const { setProjectFocus } = useBackgroundFocus()
-const { setNarrationFocus, clearNarrationFocus } = useJayJourney()
 const cardEl = ref<HTMLElement | null>(null)
 
 function focusProject() {
   setProjectFocus(projectTheme(props.project.id))
-  setNarrationFocus('project', props.project.id)
 }
 
 function clearProjectFocus() {
   setProjectFocus(null)
-  clearNarrationFocus('project', props.project.id)
 }
 
 function onFocusOut(event: FocusEvent) {
@@ -35,7 +31,6 @@ function onFocusOut(event: FocusEvent) {
     @mouseleave="clearProjectFocus"
     @focusin="focusProject"
     @focusout="onFocusOut"
-    @click="focusProject"
   >
     <div class="preview-grid relative flex h-20 flex-col justify-between border-b border-line p-4 sm:p-5" aria-hidden="true">
       <div class="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-faint uppercase">

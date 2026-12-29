@@ -121,23 +121,23 @@ async function initScene(): Promise<void> {
     return
   }
 
-  renderer.setClearColor(0x000000, 0)
+  renderer.setClearColor(0xe9e2d4, 1)
   renderer.outputColorSpace = T.SRGBColorSpace
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
 
   const scene = new T.Scene()
-  scene.fog = new T.FogExp2(0x120f0c, lowDetail ? 0.026 : 0.03)
+  scene.fog = new T.FogExp2(0xe4ddc6, lowDetail ? 0.022 : 0.028)
 
   const camera = new T.PerspectiveCamera(38, 1, 0.1, 160)
 
   // Restrained lighting: hemisphere fill, key, rim, and one light that follows Jay.
-  const hemi = new T.HemisphereLight(0xf2e2c8, 0x1b1510, 1.15)
-  const keyLight = new T.DirectionalLight(0xfff1dc, 1.7)
+  const hemi = new T.HemisphereLight(0xddd6c0, 0x9a8a70, 1.15)
+  const keyLight = new T.DirectionalLight(0xfff1dc, 1.55)
   keyLight.position.set(6, 10, 9)
-  const rimLight = new T.DirectionalLight(0x86b0a8, 0.9)
+  const rimLight = new T.DirectionalLight(0x6f7d6c, 0.95)
   rimLight.position.set(-7, 5, -6)
-  const followLight = new T.PointLight(0xd79262, 13, 12, 2)
+  const followLight = new T.PointLight(0xa96a3f, 13, 12, 2)
   scene.add(hemi, keyLight, rimLight, followLight)
 
   // Persistent journey environment
@@ -198,7 +198,7 @@ async function initScene(): Promise<void> {
   }
 
   // Soft contact shadow under Jay (no real-time shadow maps)
-  const shadowMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.46, depthWrite: false })
+  const shadowMat = new T.MeshBasicMaterial({ color: 0x6b5d4d, transparent: true, opacity: 0.28, depthWrite: false })
   const shadow = new T.Mesh(new T.CircleGeometry(0.62, 24), shadowMat)
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = pathMod.JAY_GROUND_Y + 0.012

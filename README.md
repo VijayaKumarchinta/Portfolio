@@ -4,19 +4,55 @@ An interactive engineering journey for Chinta Vijaya Kumar, a Backend &
 Data Engineer working with Python, SQL, PostgreSQL, REST APIs, IIoT
 telemetry, data pipelines, analytics, and RAG applications.
 
-Jay is a real 3D robot who walks through a cinematic engineering
-workspace as the visitor scrolls. Jay is **Vijayakumar's visual
-narrator**: every line of narration is written in the first person as
-Vijayakumar and explains the visible chapter, project, or skill group.
-The portfolio content stays in regular HTML, so every fact, link, and
-section still works without WebGL or motion.
+Jay is a real 3D robot who walks through an engineering workspace as the
+visitor scrolls. Jay is **Vijayakumar's visual narrator**: every line of
+narration is written in the first person as Vijayakumar and explains the
+visible chapter. The portfolio content stays in regular HTML, so every
+fact, link, and section still works without WebGL or motion.
 
 - **Live site:** <https://vijayakumarchinta.github.io/Portfolio/>
 - **Repository:** <https://github.com/VijayaKumarchinta/Portfolio>
-- **Deployment:** GitHub Pages from `main` through GitHub Actions
-- **Current status:** Local working tree. This redesign is built and
-  tested locally but is not committed, pushed, or deployed. The live
-  site still serves the earlier version.
+- **Current branch:** `feat/v8-porcelain-journey` (pushed)
+- **Deployment:** The old GitHub Actions deploy workflow still runs from
+  `main`. This redesign has been pushed but is not merged to `main` and
+  is not deployed yet.
+
+## Design system: Porcelain & Mineral
+
+The previous dark “Basalt & Copper” shell was replaced with a light,
+quiet “Porcelain & Mineral” shell. Porcelain surfaces keep long reading
+sessions calm; terracotta is the single primary accent for actions and
+active states; mineral tones are the restrained secondary accents for
+chapter identity and technical labels. Jay's materials and the 3D
+station lighting were rebuilt to match this palette, so the interface and
+the scene read as one place.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `bg` | `#f7f4ef` | Page background (porcelain) |
+| `bg-2` | `#f1ede4` | Deeper surfaces, panels, and cards |
+| `surface` / `surface-2` | `#ffffff` / `#f1ede4` | Cards and raised surfaces |
+| `ink` / `ink-soft` | `#1d1a16` / `#4a443c` | Headings and body text |
+| `muted` / `faint` | `#8a8275` / `#b3ab9a` | Secondary and tertiary text |
+| `accent` | `#c8704a` | Primary accent (terracotta): actions, focus, active chapter |
+| `accent-2` | `#6f8a78` | Secondary accent (mineral): technical labels, architecture |
+| `good` / `warn` / `bad` | `#5f8a72` / `#c89a5a` / `#c4706a` | Status colours |
+| `line` / `line-2` | `rgba(29,26,22,.16)` / `.08` | Hairline borders and dividers |
+
+- **Typography:** Fraunces (display serif) for headings and the narration
+  heading, Manrope for body copy, JetBrains Mono for identifiers, labels,
+  commands, and metrics. Loaded from Google Fonts in `nuxt.config.ts`,
+  with system fallbacks. Headings use restrained negative tracking.
+- **Surfaces:** calm light cards with a subtle vertical tonal gradient and
+  fine borders, no backdrop blur. The featured project card gets a
+  terracotta hairline. Buttons are squared at 10 px; the primary button
+  is solid terracotta. Gradients are limited to depth scrims and small
+  tonal fills.
+- **Chapter accents:** Welcome `#c8704a`, Personal `#6f8a78`, Experience
+  `#c89a5a`, Projects `#9c6a4a`, Engineering `#6f9690`, Contact
+  `#6f8a78`. Each station keeps its own landmark and lighting tint.
+- **Theme colour:** `#f7f4ef`. The site is light-only (`color-scheme:
+  light`); there is no theme toggle.
 
 ## Design system: Basalt & Copper
 
@@ -77,8 +113,8 @@ Narration is verified, locally stored content.
 app/
   app.vue                      # shell: skip link, header, page, footer, JSON-LD
   pages/index.vue              # section order and reveal-animation root
-  assets/css/main.css          # Basalt & Copper tokens, base styles, card surfaces
-  assets/jay/models/jay.glb    # original rigged Jay model (about 475 KB)
+  assets/css/main.css          # Porcelain & Mineral tokens, base styles, card surfaces
+  assets/jay/models/jay.glb    # original rigged Jay model (about 486 KB)
   components/
     SiteHeader.vue             # fixed header, 6-chapter nav, progress, mobile menu
     SiteBackground.vue         # CSS/SVG blueprint and grid background
@@ -95,6 +131,7 @@ app/
     SkillsSection.vue          # 7 skill groups with "Seen in" project evidence
     ApproachSection.vue        # engineering principles
     EducationSection.vue       # education and certifications
+    CertificationsSection.vue  # certifications table
     ContactSection.vue         # contact links
     SiteFooter.vue             # footer links with Bring Jay back control
     SectionHeading.vue         # shared eyebrow, chapter badge and heading
@@ -131,6 +168,7 @@ public/
 nuxt.config.ts                 # base URL, SEO tags, fonts, theme colour, Tailwind, static prerender
 package.json
 scripts/generate-jay-model.mjs # builds and validates jay.glb
+scripts/audit-live.cjs         # local Playwright audit helper for the live site
 ```
 
 ## The 3D Jay journey
@@ -218,12 +256,14 @@ reactions, and accents live in `app/data/jayStory.ts`.
 
 | Chapter | Sections | Identifier | Nav | Heading | Dialogue | Arrival |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 Welcome and Introduction | `top` | `SYSTEM / INITIALIZATION` | Welcome | "Hi, I'm Vijayakumar." | "Hi, I'm Vijayakumar. I work across backend development, data engineering, and AI-integrated applications. I like turning data and technical ideas into systems people can rely on. Let me show you what I've built." | `Wave` |
-| 02 About Me | `about`, `focus`, `experience` | `SYSTEM / PROFILE` | About | "I build what works behind the scenes." | "I enjoy the parts of an application that work behind the scenes: APIs, databases, data processing, and integrations. I also like building interfaces that make that information easier to understand. My degree is in Data Science and Big Data Analytics, and I've worked on backend and IIoT systems in two internships." | `LookAtVisitor` |
-| 03 Projects | `projects` | `SYSTEM / PROJECT_DIRECTORY` | Projects | "The work, and how I built it." | "These are the systems I've built. Each one started with a real problem: live factory readings that had to stay reliable, sensor imports that had to be safe to repeat, and documents that needed grounded answers. Hover or focus a project and I'll explain the engineering behind it." | `Point` |
-| 04 Technical Skills | `skills`, `approach` | `SYSTEM / TECHNICAL_CAPABILITIES` | Skills | "The tools, and what I build with them." | "I don't think of skills as a list of logos. Python is where most of my backend and data work happens, PostgreSQL keeps structured data consistent, and Flask is how I expose it. Focus a skill group and I'll tell you where I use it and what I've built with it." | `Think` |
-| 05 Education & Certifications | `education` | `SYSTEM / ACADEMIC_RECORDS` | Education | "Where the fundamentals came from." | "My degree is a B.Tech in Data Science and Big Data Analytics from KL University, completed with a CGPA of 8.8 out of 10. The certifications in cloud, AI, and automation came alongside the projects, and I try to keep learning close to real building work." | `LookAround`, `LookAtVisitor` |
-| 06 Contact | `contact` | `SYSTEM / CONNECTION_ESTABLISHED` | Contact | "Let's build something reliable." | "That was a quick look at what I've been building and the technologies I've been exploring. If something here fits a role or a project you have in mind, I'd be happy to connect and talk about it. My email, GitHub, LinkedIn, phone, and resume are all here." | `Farewell` |
+| 01 Welcome and Introduction | `top` | `SYSTEM / INITIALIZATION` | Welcome | "Hi, I'm Vijayakumar." | "Hi, I'm Vijayakumar. Welcome." | `Wave` |
+| 02 Personal | `about`, `focus`, `education` | `SYSTEM / PROFILE` | Personal | "I build what works behind the scenes." | "I'm a Data Science graduate focused on backend systems." | `LookAtVisitor` |
+| 03 Experience | `experience` | `SYSTEM / PROFESSIONAL_WORK` | Experience | "I build APIs, data pipelines and IIoT systems." | "I build APIs, data pipelines and IIoT systems." | `LookAtVisitor` |
+| 04 Projects | `projects` | `SYSTEM / PROJECT_DIRECTORY` | Projects | "Here are a few systems I've built." | "Here are a few systems I've built." | `Point` |
+| 05 Engineering | `skills`, `approach`, `certifications` | `SYSTEM / ENGINEERING` | Engineering | "I connect reliable data, backend and application layers." | "I connect reliable data, backend and application layers." | `Think` |
+
+| 06 Contact | `contact` | `SYSTEM / CONNECTION_ESTABLISHED` | Contact | "Thanks for exploring. Let's connect." | "Thanks for exploring. Let's connect." | `Farewell` |
+
 
 ### Structured narration system
 
@@ -235,21 +275,22 @@ reactions, and accents live in `app/data/jayStory.ts`.
   animation or scene logic.
 - Every string is written in Vijayakumar's voice. Jay never introduces
   Vijayakumar as another person and never calls itself an AI assistant.
-- **Focus narration:** hovering, focusing, or tapping a project card
-  sets `narrationFocus = { kind: 'project', id }` and the panel shows
-  that project's explanation while Jay reacts with `Point`. The same
-  works for skill groups with keyboard focus (`tabindex="0"` on each
-  card), where Jay reacts with `Think`. Leaving the card, blurring, or
-  changing chapter clears the focus.
+- **Focus narration is retired.** Project hover and project focus no
+  longer trigger per-project narration, and skill hover or skill focus no
+  longer trigger per-skill narration. Jay still reacts to some chapters
+  and arrival states with `Point`, `Think`, `LookAtVisitor`, and
+  similar clips, but the dialogue panel only changes on chapter entry.
+  `narrationFocus` still exists in the journey state and is still watched
+  by the scene for `reactToNarration`, but it is no longer used by the
+  project or skill cards.
 - **Narration panel (`JayDialogue.vue`):** small narrator identifier
-  `VIJAYAKUMAR / NARRATION` with a copper signal dot, contextual
-  heading in Fraunces, first-person body text, and a mono meta line
-  such as `Ch 03 / 06 · SYSTEM / PROJECT_DIRECTORY` or
-  `Project 01 · SYSTEM / PROJECT_DIRECTORY`. Content swaps through a
-  keyed 0.22 s fade-in so the panel can never show stale text. The
-  panel can be dismissed with its close button and restored with
-  "Show narration". Body text uses `aria-live="polite"` and is
-  focusable on compact layouts where it scrolls.
+  `VIJAYAKUMAR / NARRATION` with a terracotta signal dot, contextual
+  heading in Fraunces, first-person body text, and a mono meta line such
+  as `Ch 03 / 06 · SYSTEM / PROFESSIONAL_WORK`. Content swaps through a
+  keyed fade-in so the panel can never show stale text. The panel can be
+  dismissed with its close button and restored with "Show narration".
+  Body text uses `aria-live="polite"` and is focusable on compact
+  layouts where it scrolls.
 
 ### 3D environment
 
@@ -441,6 +482,9 @@ Background behaviour:
 - Pointer parallax runs only with a fine pointer,
   `(hover: hover) and (pointer: fine)`, at 768 px and wider, and is
   skipped when `prefers-reduced-motion: reduce` is set.
+- The blueprints and section visuals were updated to the light palette,
+  and the compact blueprint hub and desktop solution card now use the same
+  mineral tones as the rest of the page.
 - Below 1024 px, desktop-only nodes and pulses are hidden. Below 768 px,
   the desktop blueprint is replaced by a compact static composition.
 - The background stack is `aria-hidden="true"` and
@@ -502,45 +546,32 @@ Verified deployment evidence (previous version):
 - On 2026-12-28, the live portfolio URL returned HTTP 200 and the
   resume PDF returned HTTP 200 with `application/pdf`.
 
-This redesign in the working tree is not committed or pushed, so it is
-not deployed. Pushing and checking the deployed Pages build are still
-required before the new experience can be called live.
+This redesign is on the pushed branch `feat/v8-porcelain-journey`, but it
+is not merged to `main` and is not deployed yet. The GitHub Actions deploy
+workflow still builds from `main`. To make this redesign live, merge it to
+`main` or change the deploy workflow trigger.
 
 ## Verification status
 
-Checks run on this working tree on 2026-12-29:
+Checks run on this branch on 2026-12-29:
 
 | Check | Result |
 | --- | --- |
-| `npm run typecheck` | Passed, exit code 0 |
-| `npm run generate` | Passed, exit code 0, static output in `.output/public`; the localised model is emitted as `_nuxt/jay.*.glb` and all asset URLs use `/Portfolio/` |
-| `npm run generate:jay` | Passed; output has 60 nodes, 46 meshes, 8 materials, 13 clips, 486,228 bytes |
-| Browser run on the generated static build | Headed Chrome on a real GPU against `.output/public` served at `http://localhost:4173/Portfolio/` |
-| Desktop 1440×900 journey | Passed: entrance then greeting, panel anchored in the stage and off content, panel narrator label, exact narration per chapter, project hover narration with point reaction and restore on leave, skill focus narration with think reaction and restore on blur, direction change with reverse walking, fast jump, idle after stop, pause/resume, dismiss/restore narration, hide and Bring Jay back, restart, links, sections, skip link, clean console |
-| Responsive 1280, 1024, 768, 390, 360 | Passed: scene ready, no horizontal overflow, stage or strip layout, narration clamped inside the viewport and away from content or controls, chapter narration on scroll, no runtime errors |
-| Reduced motion | Passed: static idle frame, chapter and narration updates, pause control works |
-| WebGL unavailable fallback | Passed: static Jay shown, narration anchored, all content present, chapter sync works |
-| Automated browser checks | 109 of 109 checks passed |
+| Push | Passed; `feat/v8-porcelain-journey` pushed to `origin/feat/v8-porcelain-journey` and set to track the remote branch |
+| `npm run typecheck` | Failed; one parse error in `app/data/jayStory.ts` |
+| `npm run generate` | Not run yet |
+| Browser run on the generated static build | Not run yet |
 
-Notes about the verification:
+What failed:
 
-- The browser checks use a headed Chrome window with GPU rendering.
-  Headless Chrome falls back to SwiftShader software rendering at about
-  1 fps, which is too slow to judge animation states.
-- The verification script was local tooling in a gitignored `.preview/`
-  folder and was removed from the working tree after the final run, as
-  were the stale `.preview` preview files and the old root
-  `mobile-check.mjs` helper. No test suite is committed to the
-  repository.
-- No screen-reader or real-phone test was done. Mobile and tablet
-  layouts were checked in Chrome device emulation at 390×844 and
-  360×800.
-- The GitHub Pages deployment was not checked because this work is not
-  pushed. Build output paths use the `/Portfolio/` base, but live
-  asset loading is unverified.
-- The build prints two pre-existing warnings: the Nuxt
-  `css.devSourcemap` deprecation and an internal Nitro cache-driver
-  warning. Both are non-fatal and the build exits with code 0.
+- `npm run typecheck` reported errors at `app/data/jayStory.ts:137`.
+  The next step is to fix that file and re-run typecheck.
+
+What that means:
+
+- The branch is pushed, but the current working tree does not typecheck.
+  I will not call this redesign verified until the repo builds cleanly and
+  the browser checks pass.
 
 ## Known limitations
 

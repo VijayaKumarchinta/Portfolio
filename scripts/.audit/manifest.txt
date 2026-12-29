@@ -1,0 +1,308 @@
+title: Chinta Vijaya Kumar — Backend & Data Engineer
+h1: Chinta Vijaya Kumar.
+h2/h3: About. | Technical Focus. | Backend Engineering | Data Engineering & Analytics | AI & RAG Applications | Full-Stack & Cloud | Experience. | Projects. | PlantView — Line 30 Live Dashboard | Machine Sensor API | OrderSync — Order & Sales Management | Document RAG Chatbot | Sales Analytics Platform | Customer Segmentation & Reporting | Skills. | Python, SQL, JavaScript | Flask, REST APIs, SQLAlchemy | PostgreSQL, pgvector, Relational Design | pandas, Parquet, MQTT | Vue.js, Pinia, ECharts | RAG, Embeddings, Vector Search | GitHub Actions, Cloudflare, AWS | Engineering Approach. | Reliable Data Handling | Maintainable Backend Architecture | Real-Time Systems | Evidence-Based AI | Practical Delivery | Security-Aware Design | Education & Credentials. | B.Tech in Data Science and Big Data Analytics | Verified credentials | Contact.
+navLinks: VK Vijaya KumarPortfolio— Chinta Vijaya Kumar, back to top :: #top ; 01Welcome :: #top ; 02About :: #about ; 03Projects :: #projects ; 04Skills :: #skills ; 05Education :: #education ; 06Contact :: #contact ;  :: https://github.com/VijayaKumarchinta ; Resume :: /Portfolio/Vijayakumar_chinta_Updated.pdf ;  :: https://github.com/VijayaKumarchinta ; Contact :: #contact ; 01Welcome and Introduction :: #top ; 02About Me :: #about ; 03Projects :: #projects ; 04Technical Skills :: #skills ; 05Education and Certifications :: #education ; 06Contact :: #contact ; About :: #about ; Focus :: #focus ; Experience :: #experience ; Projects :: #projects ; Skills :: #skills ; Approach :: #approach ; Education :: #education ; Contact :: #contact ; Download Resume :: /Portfolio/Vijayakumar_chinta_Updated.pdf ; GitHub (opens in a new tab) :: https://github.com/VijayaKumarchinta ; Email :: mailto:vijayakumar.chinta15@gmail.com ; Back to top ↑ :: #top ; GitHub (opens in a new tab) :: https://github.com/VijayaKumarchinta ; LinkedIn (opens in a new tab) :: https://www.linkedin.com/in/vijaya-kumar-chinta-4a9551251/ ; Email :: mailto:vijayakumar.chinta15@gmail.com ; Resume :: /Portfolio/Vijayakumar_chinta_Updated.pdf
+dialogue@top: VIJAYAKUMAR / NARRATION
+
+Hi, I'm Vijayakumar.
+
+Hi, I'm Vijayakumar. I work across backend development, data engineering, and AI-integrated applications. I like turning data and technical ideas into systems people can rely on. Let me show you what I've built.
+
+CH 01 / 06 · SYSTEM / INITIALIZATION
+glbMatch: /_nuxt/jay.BW9d7vsg.glb
+jsAssets: NONE
+--- body snippet ---
+PLANTVIEW · LINE 30 · IIoT
+BACKEND API · FLASK · POSTGRESQL
+DOC RAG BOT · RETRIEVAL
+DATA & ANALYTICS · PANDAS
+POSTGRESQL
+RELATIONAL STORE · PGVECTOR
+Excel source
+Parquet preprocess
+MQTT replay
+Flask + Socket.IO
+Vue 3 dashboard
+Client request
+Flask REST API
+Validation + services
+JWT · role checks
+SHA-256 import ledger
+PDF · Excel · CSV
+Parse + chunk
+Qwen3 embeddings
+User question
+LlamaIndex retriever
+Ollama qwen3:1.7b
+UCI transactions
+pandas · RFM
+K-Means segments
+Streamlit dashboard
+Skip to main content
+Chinta Vijaya Kumar — Backend & Data Engineer
+VK
+Vijaya Kumar
+— Chinta Vijaya Kumar, back to top
+01Welcome
+02About
+03Projects
+04Skills
+05Education
+06Contact
+Resume
+Contact
+
+~/vijaya
+CH 01 · WELCOME AND INTRODUCTION
+ENGINEER
+
+Chinta
+Vijaya Kumar.
+
+Backend & Data Engineer · IIoT & Data Pipelines · Reliable data systems
+
+I build reliable backend systems, data pipelines, real-time monitoring applications, and data-driven solutions using Python, SQL, PostgreSQL, and modern engineering tools.
+
+View Projects
+Download Resume
+Contact
+Python
+·
+SQL
+·
+PostgreSQL
+·
+Flask
+·
+Vue.js
+·
+Data Engineering
+·
+github.com/VijayaKumarchinta
+SCROLL TO EXPLORE — JAY WALKS WITH YOU
+— GO TO THE ABOUT SECTION
+vijaya@workspace: ~
+WHOAMI
+
+$whoami
+
+Chinta Vijaya Kumar — Backend & Data Engineer
+
+focus: backend APIs · data pipelines · IIoT · RAG
+
+status: open to backend, data, and full-stack roles
+
+$
+Terminal command
+Run
+whoami
+ls projects/
+cat skills.txt
+contact --info
+help
+
+Predefined commands only. No shell access. Type help to see the list.
+
+$ try the terminal — 6 projects indexed
+
+~/vijaya/about
+CH 02 · ABOUT ME
+PROFILE
+
+About.
+
+I am Chinta Vijaya Kumar, a Backend and Data Engineer focused on building reliable data systems. I have worked on high-throughput ingestion pipelines, RESTful APIs, real-time IIoT telemetry, and full-stack delivery using Python, Flask, PostgreSQL, and Vue 3.
+
+My work covers relational schema design, batch processing, data validation and integrity, observability, and shipping systems that hold up under real load. I treat testing, documentation, and deployment workflows as part of the product, not as an afterthought.
+
+~/projects/sensor-ingest/
+PYTHON
+01from flask import Flask, request
+02from hashlib import sha256
+03
+04app = Flask("sensor-ingest")
+05
+06# Idempotent import ledger prevents duplicate uploads
+07
+08@app.post("/ingest")
+09def ingest():
+10    ledger = request.json.get("ledger")
+11    batch = request.json.get("readings")
+12    return {"status": "accepted", "count": len(batch)}
+Flask · Python · SHA-256 ledger
+Sensor ingestion API
+
+~/vijaya/focus
+CH 02 · ABOUT ME
+WHAT_I_FOCUS_ON
+
+Technical Focus.
+
+Four areas where my projects concentrate: backend engineering, data engineering and analytics, AI and retrieval, and full-stack and cloud delivery.
+
+01 / BACKEND
+
+Backend Engineering
+
+Python and Flask services that handle validation, transactions, error states, and clean API design backed by PostgreSQL.
+
+›
+Python and Flask
+›
+REST APIs
+›
+PostgreSQL
+›
+Authentication and authorization
+›
+Data validation and transactions
+
+02 / DATA
+
+Data Engineering & Analytics
+
+Ingestion, cleaning, and transformation of real datasets, with SQL, relational databases, pandas, and analytical dashboards.
+
+›
+Data ingestion
+›
+Data cleaning and transformation
+›
+SQL and relational databases
+›
+pandas and Parquet
+›
+Analytical dashboards and reporting
+
+03 / AI
+
+AI & RAG Applications
+
+Document processing, embeddings, vector search, and retrieval-grounded answers built with PostgreSQL, pgvector, and local LLM tooling.
+
+›
+Document processing (PDF, Excel, CSV)
+›
+Embeddings and vector search
+›
+PostgreSQL with pgvector
+›
+Local LLM integration (Ollama)
+›
+Evidence-grounded answers with citations
+
+04 / FULL-STACK
+
+Full-Stack & Cloud
+
+Vue.js frontends wired to backend APIs, with serverless and cloud deployment where it fits the project.
+
+›
+Vue.js and JavaScript
+›
+API integration
+›
+Cloudflare Workers and D1
+›
+Serverless deployment
+›
+GitHub Actions workflows
+
+~/vijaya/experience
+CH 02 · ABOUT ME
+WHERE_I_HAVE_WORKED
+
+Experience.
+
+Two engineering internships building data pipelines, REST APIs, and IIoT telemetry platforms.
+
+TS
+Triniti Advanced Software Labs Pvt Ltd
+Software Engineering Intern — Backend & IIoT
+INTERNSHIP
+Aug 2026 – Present
+Hyderabad, India
+Engineered a Flask and PostgreSQL REST API to ingest 55,918+ sensor readings across 12 industrial machines using batch processing and a SHA-256 import ledger for idempotent ingestion tracking.
+Built row-level validation, machine resolution, relational constraints, pagination, statistics endpoints, and streaming CSV exports; hardened reliability with connection pooling, query timeouts, structured logging, and 53 pytest tests.
+Co-developed an end-to-end IIoT monitoring platform using MQTT, Python, Flask, PostgreSQL, Vue 3, and WebSockets to stream and visualize live machine telemetry.
+STACK
+Python
+Flask
+PostgreSQL
+MQTT
+Vue 3
+WebSockets
+pytest
+BI
+BeanInfosystems
+Software Development Intern — Full-Stack & SQL
+INTERNSHIP
+May 2024 – Jun 2024
+Hyderabad, India
+
+~/vijaya/projects
+CH 03 · PROJECTS
+CASE_STUDIES
+
+Projects.
+
+6 verified projects across backend engineering, real-time telemetry, AI retrieval, full-stack systems, analytics, and machine learning. Each card is a short case study: the problem, my contribution, architecture, engineering decisions, evidence, and links. Hover or focus a project to hear my narration.
+
+PLANTVIEW / LINE 30
+REALTIME PIPELINE
+01
+PREPROCESS
+Excel → Parquet
+Clean rows with stable message IDs for replay
+02
+PUBLISH
+MQTT replay
+Replay cycle tracking and idempotent inserts
+03
+BACKEND
+Flask + Socket.IO
+REST API and live WebSocket broadcasts
+04
+STORE + UI
+PostgreSQL + Vue 3
+Live KPIs, trends, events, alarm state
+TELEMETRY STREAM
+SCHEMATIC
+replay start
+live window
+now
+
+$ project --inspect plantview
+
+category: Industrial IoT / Real-Time Data Engineering
+
+source: github.com/VijayaKumarchinta/Plant_view
+
+01 / FEATURED CASE STUDY
+
+PlantView — Line 30 Live Dashboard
+
+INDUSTRIAL IOT
+--- console errors ---
+DIALOGUE@scrolled-top-1500.png: VIJAYAKUMAR / NARRATION
+
+Hi, I'm Vijayakumar.
+
+Hi, I'm Vijayakumar. I work across backend development, data engineering, and AI-integrated applications. I like turning data and technical ideas into systems people can rely on. Let me show you what I've built.
+
+CH 01 / 06 · SYSTEM / INITIALIZATION
+DIALOGUE@scrolled-30-1500.png: VIJAYAKUMAR / NARRATION
+
+I build what works behind the scenes.
+
+I enjoy the parts of an application that work behind the scenes: APIs, databases, data processing, and integrations. I also like building interfaces that make that information easier to understand. My degree is in Data Science and Big D
+DIALOGUE@scrolled-70-1500.png: VIJAYAKUMAR / NARRATION
+
+The tools, and what I build with them.
+
+I don't think of skills as a list of logos. Python is where most of my backend and data work happens, PostgreSQL keeps structured data consistent, and Flask is how I expose it. Focus a skill group and I'll tell you where I use it and w
+DIALOGUE@scrolled-bottom-1500.png: VIJAYAKUMAR / NARRATION
+
+Let's build something reliable.
+
+That was a quick look at what I've been building and the technologies I've been exploring. If something here fits a role or a project you have in mind, I'd be happy to connect and talk about it. My email, GitHub, LinkedIn, phone, and resume a

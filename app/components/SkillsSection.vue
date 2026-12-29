@@ -1,22 +1,28 @@
 <script setup lang="ts">
-import { useJayJourney } from '~/composables/useJayJourney'
 import { skills } from '~/data/portfolio'
+import { useBackgroundFocus } from '~/composables/useBackgroundFocus'
+import { projectTheme } from '~/data/background'
 
-const { setNarrationFocus, clearNarrationFocus } = useJayJourney()
+const { setProjectFocus } = useBackgroundFocus()
 
-const focusSkill = (index: string) => setNarrationFocus('skill', index)
-const clearSkill = (index: string) => clearNarrationFocus('skill', index)
+function focusGroup(group: typeof skills[number]) {
+  setProjectFocus(projectTheme(group.title))
+}
+
+function clearGroup() {
+  setProjectFocus(null)
+}
 </script>
 
 <template>
   <section id="skills" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="skills-title">
     <SectionHeading
       path="~/vijaya/skills"
-      chapter="Ch 04 · Technical Skills"
+      chapter="Ch 05 · Engineering"
       label="TECHNICAL_CAPABILITIES"
       title="Skills."
       heading-id="skills-title"
-      lead="The practical toolkit behind these projects, grouped by capability. Each group shows where I have used it in real work. Hover or focus a group to hear the full explanation from Jay."
+      lead="The practical toolkit behind these projects, grouped by capability. Each group shows where I have used it in real work."
     />
 
     <div class="mt-10 grid gap-5 md:grid-cols-2">
@@ -27,13 +33,12 @@ const clearSkill = (index: string) => clearNarrationFocus('skill', index)
         :class="{ 'md:col-span-2': index === skills.length - 1 && skills.length % 2 === 1 }"
         tabindex="0"
         role="group"
-        :aria-label="`${group.title} — show narration`"
+        :aria-label="`${group.title} — skill group`"
         data-reveal
-        @mouseenter="focusSkill(group.index)"
-        @mouseleave="clearSkill(group.index)"
-        @focus="focusSkill(group.index)"
-        @blur="clearSkill(group.index)"
-        @click="focusSkill(group.index)"
+        @mouseenter="focusGroup(group)"
+        @mouseleave="clearGroup()"
+        @focus="focusGroup(group)"
+        @blur="clearGroup()"
       >
         <p class="font-mono text-[10.5px] font-semibold tracking-[0.16em] text-accent-2 uppercase">
           {{ group.index }} <span class="text-faint">/</span> {{ group.label }}

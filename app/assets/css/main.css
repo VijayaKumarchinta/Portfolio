@@ -2,31 +2,33 @@
 
 @theme {
   /*
-   * "Basalt & Copper" palette.
-   * A warm, mineral-inspired neutral base keeps long reading comfortable and
-   * avoids the usual black-and-neon developer look. Copper is the single
-   * primary accent for actions and highlights; verdigris (pale petrol) is the
-   * restrained secondary accent for labels, data, and diagrams.
+   * "Porcelain & Mineral" palette.
+   * A warm architectural palette built from porcelain surfaces, limestone,
+   * terracotta-veined stone, and restrained mineral accents. The 3D scene,
+   * the UI cards, and the chapter stations all share this language so the
+   * interface and the world read as one building.
    */
-  --color-bg: #14120f;
-  --color-bg-2: #0f0d0b;
-  --color-surface: #1e1a15;
-  --color-surface-2: #29241d;
-  --color-ink: #f2ecdf;
-  --color-ink-soft: #e3dac9;
-  --color-muted: #b9ad9a;
+  --color-bg: #e9e2d4;
+  --color-bg-2: #f3ede2;
+  --color-surface: #e4dcc9;
+  --color-surface-2: #d8cfb9;
+  --color-ink: #2a2520;
+  --color-ink-soft: #524a42;
+  --color-muted: #71685c;
   --color-faint: #9a8e7b;
-  --color-accent: #d79262;
-  --color-accent-2: #8fb4ab;
-  --color-good: #93b89b;
-  --color-warn: #e0b673;
-  --color-bad: #cf8d7d;
-  --color-cyan: #8fb4ab;
-  --color-line: rgba(236, 224, 204, 0.16);
-  --color-line-2: rgba(236, 224, 204, 0.08);
+  --color-accent: #a96a3f;
+  --color-accent-2: #6f7d6c;
+  --color-good: #6f7d6c;
+  --color-warn: #c28a52;
+  --color-bad: #b26a55;
+  --color-cyan: #6f7d6c;
+  --color-line: rgba(42, 37, 32, 0.18);
+  --color-line-2: rgba(42, 37, 32, 0.1);
 
-  /* Fraunces gives headings an editorial engineering identity; Manrope stays
-     readable for long copy; JetBrains Mono is kept for technical labels only. */
+  /*
+     Fraunces keeps headings editorial and architectural; Manrope stays calm for
+     long copy; JetBrains Mono is reserved for technical labels and metrics only.
+   */
   --font-display: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -34,9 +36,9 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
-    --jay-copper: #d79262;
-    --jay-verdigris: #86b0a8;
+    color-scheme: light;
+    --jay-terracotta: #a96a3f;
+    --jay-olive: #6f7d6c;
   }
 
   html {
@@ -57,14 +59,14 @@
   }
 
   body {
-    @apply bg-bg font-body text-base leading-relaxed text-ink antialiased;
+    @apply bg-bg-2 font-body text-base leading-relaxed text-ink antialiased;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: rgba(215, 146, 98, 0.3);
-    color: #fff7ec;
+    background: rgba(169, 106, 63, 0.28);
+    color: #2a2520;
   }
 
   :focus-visible {
@@ -119,6 +121,7 @@
   .app-shell {
     --jay-stage: 0px;
     --jay-band: 0px;
+    --jay-tint: rgba(169, 106, 63, 0.08);
     position: relative;
   }
 
@@ -172,7 +175,7 @@
   }
 
   .chapter-badge {
-    @apply inline-flex items-center rounded-full border border-[rgba(215,146,98,0.36)] bg-[rgba(215,146,98,0.1)] px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.1em] text-[#f0c7a6] uppercase;
+    @apply inline-flex items-center rounded-full border border-[rgba(169,106,63,0.38)] bg-[rgba(169,106,63,0.12)] px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.1em] text-[#7c4f2c] uppercase;
   }
 
   .section-title {
@@ -180,11 +183,11 @@
   }
 
   .section-lead {
-    @apply mt-5 max-w-2xl text-[17px] leading-[1.78] text-muted;
+    @apply mt-5 max-w-2xl text-[17px] leading-[1.78] text-ink-soft;
   }
 
   .chip {
-    @apply inline-flex items-center rounded-md border border-line bg-[rgba(20,17,14,0.55)] px-2.5 py-1 font-mono text-[10.5px] leading-none text-muted;
+    @apply inline-flex items-center rounded-md border border-line bg-[rgba(228,220,201,0.6)] px-2.5 py-1 font-mono text-[10.5px] leading-none text-ink-soft;
   }
 
   .btn {
@@ -192,55 +195,55 @@
   }
 
   .btn-primary {
-    @apply text-[#1c120b] hover:-translate-y-0.5;
+    @apply text-[#f4ecdc] hover:-translate-y-0.5;
     background: var(--color-accent);
     box-shadow:
-      0 12px 26px -18px rgba(0, 0, 0, 0.85),
-      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      0 12px 26px -18px rgba(60, 48, 36, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
   }
 
   .btn-primary:hover {
-    background: #e3a377;
+    background: #b67646;
   }
 
   .btn-ghost {
-    @apply border border-line text-ink hover:-translate-y-0.5 hover:border-accent/70 hover:text-white;
-    background: rgba(30, 26, 21, 0.72);
+    @apply border border-line text-ink hover:-translate-y-0.5 hover:border-accent/70 hover:text-accent;
+    background: rgba(228, 220, 201, 0.6);
   }
 
   .icon-link {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-[rgba(30,26,21,0.72)] text-muted transition duration-200 hover:border-accent/70 hover:text-accent;
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-[rgba(228,220,201,0.7)] text-muted transition duration-200 hover:border-accent/70 hover:text-accent;
   }
 
   /* Warm mineral surface for cards. Solid and calm instead of heavy glass. */
   .card {
     @apply relative rounded-[14px];
     border: 1px solid var(--color-line);
-    background: linear-gradient(180deg, #211d17, #1a1713);
+    background: linear-gradient(180deg, #ece4d2, #e0d8c4);
     box-shadow:
-      0 22px 50px -36px rgba(0, 0, 0, 0.85),
-      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      0 18px 40px -34px rgba(60, 48, 36, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 
   .featured-card {
-    border-color: rgba(215, 146, 98, 0.42);
+    border-color: rgba(169, 106, 63, 0.42);
     box-shadow:
-      0 28px 64px -36px rgba(0, 0, 0, 0.85),
-      inset 0 2px 0 rgba(215, 146, 98, 0.32);
+      0 28px 64px -36px rgba(60, 48, 36, 0.28),
+      inset 0 2px 0 rgba(169, 106, 63, 0.28);
   }
 
   .mono-label {
-    @apply font-mono text-[10.5px] font-semibold tracking-[0.16em] text-accent-2 uppercase;
+    @apply font-mono text-[10.5px] font-semibold tracking-[0.16em] text-[#6f7d6c] uppercase;
   }
 
   /* Preview panels (no external screenshots needed) */
   .preview-grid {
-    background-color: #1b1611;
+    background-color: #f2ebdc;
     background-image:
-      linear-gradient(rgba(236, 224, 204, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(236, 224, 204, 0.055) 1px, transparent 1px),
-      radial-gradient(600px 260px at 75% 0%, rgba(215, 146, 98, 0.13), transparent 65%),
-      linear-gradient(180deg, #221c16, #191511);
+      linear-gradient(rgba(42, 37, 32, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42, 37, 32, 0.06) 1px, transparent 1px),
+      radial-gradient(600px 260px at 75% 0%, rgba(169, 106, 63, 0.18), transparent 65%),
+      linear-gradient(180deg, #efe6d3, #e4dcc9);
     background-size: 34px 34px, 34px 34px, auto, auto;
   }
 
@@ -250,7 +253,7 @@
 
   /* Code tokens */
   .code-window {
-    @apply overflow-x-auto font-mono text-[12.5px] leading-[1.85];
+    @apply overflow-x-auto font-mono text-[12.5px] leading-[1.85] text-ink-soft;
   }
 
   .code-line {
@@ -258,23 +261,23 @@
   }
 
   .tok-key {
-    color: var(--color-warn);
-  }
-
-  .tok-mod {
     color: var(--color-accent);
   }
 
+  .tok-mod {
+    color: var(--color-warn);
+  }
+
   .tok-fn {
-    color: var(--color-cyan);
+    color: var(--color-muted);
   }
 
   .tok-str {
-    color: #cfb28a;
+    color: #7c5a3a;
   }
 
   .tok-var {
-    color: #d8c3a5;
+    color: #6b5d4d;
   }
 
   .tok-comment {
@@ -291,15 +294,15 @@
   }
 
   .window-dots i:nth-child(1) {
-    background: #b06a5a;
+    background: #c28a52;
   }
 
   .window-dots i:nth-child(2) {
-    background: #d6a25e;
+    background: #a96a3f;
   }
 
   .window-dots i:nth-child(3) {
-    background: #86a98a;
+    background: #6f7d6c;
   }
 }
 

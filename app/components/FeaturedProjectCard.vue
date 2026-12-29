@@ -2,12 +2,10 @@
 import { computed, ref } from 'vue'
 import { projectTheme } from '~/data/background'
 import { useBackgroundFocus } from '~/composables/useBackgroundFocus'
-import { useJayJourney } from '~/composables/useJayJourney'
 import type { Project } from '~/types/portfolio'
 
 const props = defineProps<{ project: Project }>()
 const { setProjectFocus } = useBackgroundFocus()
-const { setNarrationFocus, clearNarrationFocus } = useJayJourney()
 const cardEl = ref<HTMLElement | null>(null)
 
 const titleId = computed(() => `featured-${props.project.id}-title`)
@@ -15,12 +13,10 @@ const repoLabel = computed(() => props.project.repoUrl.replace('https://github.c
 
 function focusProject() {
   setProjectFocus(projectTheme(props.project.id))
-  setNarrationFocus('project', props.project.id)
 }
 
 function clearProjectFocus() {
   setProjectFocus(null)
-  clearNarrationFocus('project', props.project.id)
 }
 
 function onFocusOut(event: FocusEvent) {
@@ -40,7 +36,6 @@ function onFocusOut(event: FocusEvent) {
     @mouseleave="clearProjectFocus"
     @focusin="focusProject"
     @focusout="onFocusOut"
-    @click="focusProject"
   >
     <div class="border-b border-line">
       <slot name="preview" />
