@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { jayChapters } from '~/data/jayStory'
 import type { JayStationKind } from '~/data/jayStory'
 
 /**
@@ -26,12 +27,19 @@ export interface JayWorldOptions {
   stations: JayWorldStation[]
   panels: JayWorldPanel[]
   lowDetail: boolean
+  /** Slice metadata used to place room markers and exhibit stands in the world. */
+  slice?: {
+    rooms: Array<{ id: string; name: string; chapterId?: string }>
+    exhibits: Array<{ id: string; roomId: string; x: number; z: number; label: string; chapterId?: string }>
+  }
 }
 
 export interface JayWorld {
   group: THREE.Group
   update(dt: number, elapsed: number, activeChapter: number): void
   setActiveChapter(index: number): void
+  roomMarkers: Array<{ group: THREE.Group; ring: THREE.Mesh; ringMat: THREE.MeshBasicMaterial }>
+  exhibitStands: Array<{ group: THREE.Group; base: THREE.Mesh; screen: THREE.Mesh; label: string }>
   dispose(): void
 }
 
@@ -446,6 +454,67 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
   })
 
   // -------------------------------------------------------------------------
+  // Room markers and exhibit stands from the slice metadata
+  // -------------------------------------------------------------------------
+  const roomMarkers: Array<{ group: THREE.Group; ring: THREE.Mesh; ringMat: THREE.MeshBasicMaterial }> = []
+  const exhibitStands: Array<{ group: THREE.Group; base: THREE.Mesh; screen: THREE.Mesh; label: string }> = []
+
+  if (options.slice) {
+    for (const room of options.slice.rooms) {
+      const chapterIndex = room.chapterId ? jayChapters.findIndex((item) => item.id === room.chapterId) : -1
+      const accent = new THREE.Color(jayChapters[Math.min(jayChapters.length - 1, Math.max(0, chapterIndex))]?.accent ?? '#d79262')
+      const ringMat = track(
+        new THREE.MeshBasicMaterial({
+          color: accent.getHex(),
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false,
+        }),
+      )
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.03, 6, lowDetail ? 32 : 48), ringMat)
+      ring.rotation.x = -Math.PI / 2
+      ring.position.y = 0.12
+      const group = new THREE.Group()
+      group.name = `room-marker-${room.id}`
+      group.add(ring)
+      group.position.set(0, 0, 0)
+      // Room marker placement is resolved by the scene per doorway/room context;
+      // here we keep a reusable marker and decide world placement in the scene builder.
+      roomMarkers.push({ group, ring, ringMat })
+    }
+
+    for (const exhibit of options.slice.exhibits) {
+      const chapterIndex = exhibit.chapterId ? jayChapters.findIndex((item) => item.id === exhibit.chapterId) : -1
+      const accent = new THREE.Color(jayChapters[Math.min(jayChapters.length - 1, Math.max(0, chapterIndex))]?.accent ?? '#c47c5a')
+      const baseMat = track(
+        new THREE.MeshStandardMaterial({
+          color: 0x2a241d,
+          metalness: 0.6,
+          roughness: 0.45,
+        }),
+      )
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.08, 16), baseMat)
+      base.position.y = 0.04
+      const screenMat = track(
+        new THREE.MeshBasicMaterial({
+          color: accent.getHex(),
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        }),
+      )
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), screenMat)
+      screen.position.y = 0.45
+      const group = new THREE.Group()
+      group.name = `exhibit-stand-${exhibit.id}`
+      group.add(base)
+      group.add(screen)
+      exhibitStands.push({ group, base, screen, label: exhibit.label })
+    }
+  }
+
+  // -------------------------------------------------------------------------
   // Background server silhouettes and technical pylons
   // -------------------------------------------------------------------------
   const rackCount = lowDetail ? 7 : 15
@@ -578,9 +647,19 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       }
     }
     disposables.length = 0
+    roomMarkers.forEach((marker) => {
+      marker.group.removeFromParent()
+      marker.group.clear()
+    })
+    exhibitStands.forEach((stand) => {
+      stand.group.removeFromParent()
+      stand.group.clear()
+    })
+    roomMarkers.length = 0
+    exhibitStands.length = 0
     group.removeFromParent()
     group.clear()
   }
 
-  return { group, update, setActiveChapter, dispose }
+  return { group, update, setActiveChapter, roomMarkers, exhibitStands, dispose }
 }

@@ -153,8 +153,30 @@ async function initScene(): Promise<void> {
       kind: item.stationKind,
     })),
     lowDetail,
+    slice: {
+      rooms: jaySlice.rooms.map((room) => ({
+        id: room.id,
+        name: room.name,
+        chapterId: room.chapterId,
+      })),
+      exhibits: jaySlice.exhibits.map((exhibit) => ({
+        id: exhibit.id,
+        roomId: exhibit.roomId,
+        x: exhibit.x,
+        z: exhibit.z,
+        label: exhibit.label,
+        chapterId: exhibit.chapterId,
+      })),
+    },
   })
   scene.add(world.group)
+
+  for (const marker of world.roomMarkers) {
+    scene.add(marker.group)
+  }
+  for (const stand of world.exhibitStands) {
+    scene.add(stand.group)
+  }
 
   // Load Jay's rigged GLB (lazy: only after the canvas is mounted)
   let gltf
@@ -657,87 +679,39 @@ async function initScene(): Promise<void> {
   }
 
   function initPointerInteraction() {
-    const introPanelColor = new T.Color(jaySlice.rooms[0]?.entryLine ? '#d79262' : '#d79262').getHex()
-    const workshopPanelColor = new T.Color('#c47c5a').getHex()
-
-    // The first door is represented by the gateway arch at the intro station
-    // for this slice. Its position comes from jaySlice.doorways.
-    const door = jaySlice.doorways[0]
-    if (door) {
-      const targetGroup = new T.Group()
-      targetGroup.position.set(door.x, 1.2, door.z)
-      const arch = new T.Mesh(
-        new T.TorusGeometry(0.55, 0.05, 8, 24),
-        new T.MeshBasicMaterial({
-          color: workshopPanelColor,
-          transparent: true,
-          opacity: 0.0,
-          depthWrite: false,
-        }),
-      )
-      arch.rotation.x = Math.PI / 2
-      targetGroup.add(arch)
-      scene.add(targetGroup)
-      registerPointerTarget(door.id, 'Enter the first workshop room', 'doorway', [targetGroup], workshopPanelColor)
+    // Door pointer targets are represented by the world room markers that sit
+    // at each doorway position for this slice. Each doorway gets one marker.
+    const doorIdByMarker: Record<string, string> = {}
+    for (const door of jaySlice.doorways) {
+      const marker = world.roomMarkers.find((item) => item.group.name === `room-marker-${door.id}`)
+      if (!marker) continue
+      marker.group.position.set(door.x, 0, door.z)
+      marker.group.visible = true
+      doorIdByMarker[marker.group.name] = door.id
     }
 
-    for (let i = 1; i < jaySlice.doorways.length; i += 1) {
-      const next = jaySlice.doorways[i]
-      if (!next) continue
-      const targetGroup = new T.Group()
-      targetGroup.position.set(next.x, 1.2, next.z)
-      const arch = new T.Mesh(
-        new T.TorusGeometry(0.55, 0.05, 8, 24),
-        new T.MeshBasicMaterial({
-          color: roomAccentForChapterId(next.chapterId),
-          transparent: true,
-          opacity: 0.0,
-          depthWrite: false,
-        }),
-      )
-      arch.rotation.x = Math.PI / 2
-      targetGroup.add(arch)
-      scene.add(targetGroup)
+    for (const door of jaySlice.doorways) {
+      const marker = world.roomMarkers.find((item) => item.group.name === `room-marker-${door.id}`)
+      if (!marker) continue
       registerPointerTarget(
-        next.id,
-        next.prompt,
+        door.id,
+        door.prompt,
         'doorway',
-        [targetGroup],
-        roomAccentForChapterId(next.chapterId),
+        [marker.group],
+        roomAccentForChapterId(door.chapterId),
       )
     }
 
     for (const exhibit of jaySlice.exhibits) {
-      const exhibitGroup = new T.Group()
-      exhibitGroup.position.set(exhibit.x, 0.6, exhibit.z)
-      const base = new T.Mesh(
-        new T.CylinderGeometry(0.28, 0.34, 0.08, 16),
-        new T.MeshStandardMaterial({
-          color: 0x2a241d,
-          metalness: 0.6,
-          roughness: 0.45,
-        }),
-      )
-      base.position.y = 0.04
-      exhibitGroup.add(base)
-      const screen = new T.Mesh(
-        new T.PlaneGeometry(0.5, 0.4),
-        new T.MeshBasicMaterial({
-          color: 0x1c1712,
-          transparent: true,
-          opacity: 0.92,
-          depthWrite: false,
-          side: T.DoubleSide,
-        }),
-      )
-      screen.position.y = 0.45
-      exhibitGroup.add(screen)
-      scene.add(exhibitGroup)
+      const stand = world.exhibitStands.find((item) => item.group.name === `exhibit-stand-${exhibit.id}`)
+      if (!stand) continue
+      stand.group.position.set(exhibit.x, 0, exhibit.z)
+      stand.group.visible = true
       registerPointerTarget(
         exhibit.id,
         exhibit.label,
         'exhibit',
-        [exhibitGroup],
+        [stand.group],
         roomAccentForChapterId(exhibit.chapterId),
       )
     }
