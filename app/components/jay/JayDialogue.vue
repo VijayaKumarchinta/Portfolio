@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useJayJourney } from '~/composables/useJayJourney'
-import { projectNarration, skillNarration } from '~/data/jayStory'
-import { projects } from '~/data/portfolio'
+import { exhibitContent } from '~/data/jayStory'
 
 /**
  * Narration panel. Jay is the visual narrator for Vijayakumar, so this panel
@@ -14,7 +13,7 @@ import { projects } from '~/data/portfolio'
  * narration only; it does not switch to project or skill explanations.
  */
 const journey = useJayJourney()
-const { anchor, activeChapter, bubbleVisible, totalChapters, skipped } = journey
+const { anchor, activeChapter, bubbleVisible, totalChapters, skipped, exhibitSelection } = journey
 
 type BubbleSide = 'bottom' | 'top' | 'right'
 
@@ -27,12 +26,32 @@ let observer: ResizeObserver | null = null
 const totalLabel = computed(() => String(totalChapters).padStart(2, '0'))
 const visible = computed(() => !skipped.value && anchor.value.ready)
 
-const item = computed(() => ({
-  key: `chapter:${activeChapter.value.id}`,
-  heading: activeChapter.value.heading,
-  text: activeChapter.value.dialogue,
-  meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
-}))
+const item = computed(() => {
+  const selection = exhibitSelection.value
+  if (!selection) {
+    return {
+      key: `chapter:${activeChapter.value.id}`,
+      heading: activeChapter.value.heading,
+      text: activeChapter.value.dialogue,
+      meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
+    }
+  }
+  const exhibit = exhibitContent[selection.id]
+  if (exhibit) {
+    return {
+      key: `exhibit:${selection.id}`,
+      heading: exhibit.heading,
+      text: exhibit.text,
+      meta: `Exhibit · ${selection.id}`,
+    }
+  }
+  return {
+    key: `chapter:${activeChapter.value.id}`,
+    heading: activeChapter.value.heading,
+    text: activeChapter.value.dialogue,
+    meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
+  }
+})
 
 const bubbleStyle = computed(() => ({
   transform: `translate3d(${pos.value.left}px, ${pos.value.top}px, 0)`,

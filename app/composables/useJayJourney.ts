@@ -29,6 +29,7 @@ const animationState = ref<JayAnimationState>('idle')
 const anchor = ref({ x: 0, y: 0, ready: false })
 const dismissedChapter = ref<number | null>(null)
 const narrationFocus = ref<NarrationFocus | null>(null)
+const exhibitSelection = ref<{ id: string; chapterId?: string } | null>(null)
 
 const totalChapters = jayChapters.length
 const activeChapter = computed(() => jayChapters[chapter.value] ?? jayChapters[0]!)
@@ -125,6 +126,7 @@ function restartJay() {
   moving.value = false
   dismissedChapter.value = null
   narrationFocus.value = null
+  exhibitSelection.value = null
   chapter.value = scrollChapter.value
   if (remount) renderStatus.value = 'loading'
   clearAnchor()
@@ -137,6 +139,16 @@ function dismissNote() {
 
 function showNote() {
   dismissedChapter.value = null
+}
+
+function selectExhibit(id: string, chapterId?: string) {
+  if (!exhibitSelection.value || exhibitSelection.value.id !== id) {
+    exhibitSelection.value = { id, chapterId }
+  }
+}
+
+function releaseExhibit() {
+  exhibitSelection.value = null
 }
 
 export function useJayJourney() {
@@ -170,7 +182,10 @@ export function useJayJourney() {
     restartJay,
     dismissNote,
     showNote,
-    setNarrationFocus,
-    clearNarrationFocus,
-  }
+      setNarrationFocus,
+  clearNarrationFocus,
+  selectExhibit,
+  releaseExhibit,
+  exhibitSelection,
+}
 }
