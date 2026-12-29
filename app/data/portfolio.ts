@@ -33,8 +33,8 @@ export const site = {
 } as const
 
 export const hero = {
-  nameLineOne: 'Chinta Vijaya',
-  nameLineTwo: 'Kumar.',
+  nameLineOne: 'Chinta',
+  nameLineTwo: 'Vijaya Kumar.',
   summary:
     'I build reliable backend systems, data pipelines, real-time monitoring applications, and data-driven solutions using Python, SQL, PostgreSQL, and modern engineering tools.',
   meta: ['Python', 'SQL', 'PostgreSQL', 'Flask', 'Vue.js', 'Data Engineering'],
@@ -180,8 +180,23 @@ export const projects: Project[] = [
       'A real-time industrial telemetry monitoring system for Line 30. It processes machine data, transports telemetry through MQTT, stores validated readings in PostgreSQL, and presents live operational insights through a Vue 3 dashboard.',
     problem:
       'Line 30 process readings arrive continuously and must be valid, deduplicated, stored, and visible to operators while the line is running.',
+    purpose:
+      'Keep Line 30 operators aware of live conditions without checking raw spreadsheets.',
     contribution:
       'Co-developed the end-to-end platform: Excel-to-Parquet preprocessing, MQTT replay publishing, a Flask and Socket.IO backend, PostgreSQL persistence with alarm logic, and a Vue 3 dashboard.',
+    architecture: [
+      'Excel readings cleaned into a Parquet dataset with stable message IDs',
+      'Python MQTT publisher and subscriber with replay cycle tracking',
+      'Flask REST API and Socket.IO backend for real-time updates',
+      'PostgreSQL persistence with alarm logic for moisture operating ranges',
+      'Vue 3, Pinia, and ECharts dashboard for KPIs, trends, and event history',
+    ],
+    decisions: [
+      'Stable message IDs let replayed telemetry insert idempotently instead of creating duplicate rows.',
+      'Alarm state and events are stored with the readings so operators can trace what happened.',
+    ],
+    evidence: 'Live KPIs, trend charts, hourly summaries, and event history are served through REST and Socket.IO endpoints.',
+    demonstrates: 'Real-time ingestion, messaging, persistence, and an operational dashboard in one system.',
     highlights: [
       'Excel-to-Parquet preprocessing creates a cleaned dataset with stable message IDs for replay.',
       'MQTT telemetry publishing and subscription with replay cycle tracking and idempotent inserts.',
@@ -202,8 +217,23 @@ export const projects: Project[] = [
       'A layered Flask REST API for industrial machine management and sensor readings, backed by PostgreSQL, with a bulk importer that loads 55,918 readings across 12 machines.',
     problem:
       'Industrial sensor snapshots had to be imported once, safely, and served through clean CRUD, statistics, paginated, and export endpoints.',
+    purpose:
+      'Import industrial sensor snapshots once, safely, and serve them through clean, documented endpoints.',
     contribution:
       'Built the API in route, service, and database layers with batch inserts, per-row validation, a SHA-256 import ledger, statistics and streaming CSV endpoints, plus a pytest suite of 53 tests.',
+    architecture: [
+      'Pickle snapshots converted to CSV and loaded with batched PostgreSQL inserts',
+      'Route, service, and database layers keep HTTP, business logic, and SQL separate',
+      'SHA-256 import ledger records each import to prevent duplicates',
+      'CRUD, pagination, statistics, and streaming CSV endpoints',
+    ],
+    decisions: [
+      'A hash-based import ledger makes reruns safe without ad-hoc duplicate queries.',
+      'Connection pooling, query timeouts, and structured logging make failure behaviour predictable.',
+      'A fake-database seam keeps the 53 pytest tests fast and focused on the service logic.',
+    ],
+    evidence: '55,918 readings across 12 machines imported; 53 pytest tests cover the API.',
+    demonstrates: 'API design, data integrity, and testing discipline on a real industrial dataset.',
     highlights: [
       'Idempotent bulk import: pickle-to-CSV conversion and batched inserts with a hash-based import ledger.',
       'Row-level validation, machine resolution, pagination, min/max/average statistics, and streaming CSV exports.',
@@ -223,8 +253,23 @@ export const projects: Project[] = [
       'A full-stack order and sales management application with a Vue 3 frontend and a Flask, SQLAlchemy, and PostgreSQL backend.',
     problem:
       'Customers, products, and orders need one consistent workflow with correct pricing, controlled status changes, and strict data isolation between customers.',
+    purpose:
+      'Give customers and staff one consistent workflow for customers, products, orders, and sales reports.',
     contribution:
       'Built end-to-end customer, product, and order workflows with JWT authentication, database-enforced roles, a strict order status state machine, duplicate detection, and sales reporting.',
+    architecture: [
+      'Vue 3, Vite, and Pinia front end',
+      'Flask REST API with SQLAlchemy and Flask-JWT-Extended',
+      'PostgreSQL schema with roles and per-customer tenancy',
+      'Order status state machine, duplicate-order detection, and JSON or CSV reports',
+    ],
+    decisions: [
+      'Pricing runs on the server so totals cannot be changed in the browser.',
+      'Cross-tenant reads return 404 so order IDs are not leaked.',
+      'Roles live in the database and are reloaded on each request instead of trusting the token alone.',
+    ],
+    evidence: 'Registration with OTP verification, token-version revocation, and role-checked order and sales reporting.',
+    demonstrates: 'Authentication, authorization, business rules, and full-stack delivery.',
     highlights: [
       'Register, OTP verification, login, and password reset with JWT and token-version revocation.',
       'Database-enforced roles and per-customer tenancy; cross-tenant reads return 404 to avoid leaking order IDs.',
@@ -243,8 +288,23 @@ export const projects: Project[] = [
       'A multi-format document chatbot: upload PDF, Excel, or CSV files, ask questions, and get answers grounded in the uploaded content with source citations.',
     problem:
       'Teams need answers from their own documents without sending private files to a hosted LLM API, and numerical questions need exact calculations, not guesses.',
+    purpose:
+      'Let people ask questions of PDF, Excel, and CSV documents without sending private files to a hosted LLM service.',
     contribution:
       'Built document ingestion, source-aware chunking, embeddings in PostgreSQL with pgvector, retrieval through LlamaIndex, and local answer generation with Ollama plus a deterministic pandas path for tabular questions.',
+    architecture: [
+      'Upload, parse, normalize, and chunk PDF, Excel, and CSV content',
+      'Embeddings stored in PostgreSQL with pgvector',
+      'Query embedding and vector search through LlamaIndex',
+      'Local Ollama answer generation with citations, plus a pandas path for exact numeric questions',
+    ],
+    decisions: [
+      'Local Ollama and Qwen embeddings keep documents on your own machine.',
+      'Numeric spreadsheet questions use deterministic pandas calculations instead of generated numbers.',
+      'Chunks keep source metadata so the backend can cite where an answer came from.',
+    ],
+    evidence: 'Two RAG pipelines (ingestion and retrieval) with source citations in answers.',
+    demonstrates: 'Retrieval-augmented generation with privacy and accuracy as design constraints.',
     highlights: [
       'Two RAG pipelines: ingestion (parse, normalize, chunk, embed) and retrieval (embed query, vector search, grounded generation).',
       'PostgreSQL with pgvector stores chunks and source metadata; backend generates citations for answers.',
@@ -263,8 +323,22 @@ export const projects: Project[] = [
       'A full-stack sales analytics platform with interactive dashboards, real-time KPIs, and reporting, running on Cloudflare Workers and D1.',
     problem:
       'Organizations need one place to analyze sales performance, profitability, customer behavior, product performance, and regional growth.',
+    purpose:
+      'Bring sales performance, profitability, customer behaviour, product performance, and regional growth into one dashboard.',
     contribution:
       'Migrated the platform from Django to Cloudflare Workers and D1, and built Vue 3 dashboards for sales, profit, customers, products, regions, and reports with JWT role-based access.',
+    architecture: [
+      'Vue 3, Vite, and Pinia front end',
+      'Cloudflare Workers API with a D1 database',
+      'JWT authentication with role-based access',
+      'ApexCharts pages for sales, profit, customers, products, regions, and reports',
+    ],
+    decisions: [
+      'Migrated from Django to Cloudflare Workers and D1 for a serverless deployment.',
+      'Added PDF and CSV exports so reports work offline too.',
+    ],
+    evidence: 'Live demo on Cloudflare Pages with GitHub Actions CI/CD.',
+    demonstrates: 'Serverless architecture and analytics interface design.',
     highlights: [
       'Interactive dashboards with ApexCharts: revenue trends, regional performance, category breakdowns, and KPIs.',
       'Sales, profit, customer, product, and regional analysis pages with date and region filtering.',
@@ -284,8 +358,22 @@ export const projects: Project[] = [
       'An end-to-end customer segmentation dashboard that analyzes 1,067,371 real transactions and segments customers with RFM analysis and K-Means clustering.',
     problem:
       'Transactional data is large and raw. Marketing needs behavioral segments, retention signals, and clear recommendations instead of raw rows.',
+    purpose:
+      'Turn raw transaction data into behavioural segments, retention signals, and clear recommendations for marketing.',
     contribution:
       'Built the Streamlit dashboard: data cleaning, RFM scoring, rule-based segments, K-Means clustering with elbow and silhouette diagnostics, Plotly visualizations, and CSV/PDF reporting.',
+    architecture: [
+      'UCI Online Retail II data cleaned with pandas and NumPy',
+      'RFM scoring and rule-based segments',
+      'K-Means clustering (K 2–8) with elbow and silhouette diagnostics',
+      'Streamlit and Plotly views with CSV and PDF reporting',
+    ],
+    decisions: [
+      'Rule-based segments and K-Means sit side by side so the two views can be compared.',
+      'Cohort retention, customer lifetime value, and churn-risk views turn segments into actions.',
+    ],
+    evidence: '1,067,371 transactions processed; cohort retention heatmap and 3D scatter views.',
+    demonstrates: 'Applied machine learning and data communication on a large real dataset.',
     highlights: [
       'Processes 1.06M+ transactions from the UCI Online Retail II dataset.',
       'RFM analysis, rule-based segments, K-Means explorer (K 2–8), cohort retention heatmap, and 3D scatter views.',
@@ -302,6 +390,7 @@ export const skills: SkillGroup[] = [
     label: 'LANGUAGES',
     title: 'Python, SQL, JavaScript',
     description: 'Core languages for backend services, data pipelines, and full-stack interfaces.',
+    usedIn: 'PlantView preprocessing · Machine Sensor API importer · OrderSync · Vue 3 dashboards',
     items: ['Python', 'SQL', 'JavaScript', 'TypeScript', 'Java', 'HTML5', 'CSS3'],
   },
   {
@@ -309,6 +398,7 @@ export const skills: SkillGroup[] = [
     label: 'BACKEND & APIS',
     title: 'Flask, REST APIs, SQLAlchemy',
     description: 'RESTful services, WebSocket streaming, ORM-backed database work, and JWT authentication.',
+    usedIn: 'Machine Sensor API (Flask, pytest) · PlantView (Flask-SocketIO) · OrderSync (SQLAlchemy, JWT)',
     items: ['Flask', 'REST APIs', 'Flask-SocketIO', 'SQLAlchemy', 'JWT Authentication', 'pytest'],
   },
   {
@@ -316,6 +406,7 @@ export const skills: SkillGroup[] = [
     label: 'DATABASES',
     title: 'PostgreSQL, pgvector, Relational Design',
     description: 'Schema design, joins, aggregations, indexing, query optimization, transactions, and vector search.',
+    usedIn: 'Machine Sensor API · PlantView · OrderSync · Doc RAG Bot (pgvector) · Sales Analytics (D1)',
     items: ['PostgreSQL', 'pgvector', 'Relational schema design', 'Indexing', 'Query optimization', 'Transactions', 'D1'],
   },
   {
@@ -323,6 +414,7 @@ export const skills: SkillGroup[] = [
     label: 'DATA & MESSAGING',
     title: 'pandas, Parquet, MQTT',
     description: 'Excel and CSV preprocessing, Parquet pipelines, JSON messaging, MQTT telemetry, and data quality checks.',
+    usedIn: 'PlantView (Parquet, MQTT, WebSockets) · Machine Sensor API (batch import) · Customer Segmentation (pandas, NumPy)',
     items: ['pandas', 'NumPy', 'Excel', 'CSV', 'JSON', 'Parquet', 'MQTT (Paho, Mosquitto)', 'WebSockets'],
   },
   {
@@ -330,6 +422,7 @@ export const skills: SkillGroup[] = [
     label: 'FRONTEND',
     title: 'Vue.js, Pinia, ECharts',
     description: 'Reactive frontends for data visualization and operational dashboards.',
+    usedIn: 'PlantView (Vue 3, Pinia, ECharts) · Sales Analytics (Vue 3, ApexCharts) · OrderSync · Doc RAG Bot',
     items: ['Vue.js', 'Pinia', 'Vite', 'ECharts', 'ApexCharts', 'Tailwind CSS', 'React'],
   },
   {
@@ -337,6 +430,7 @@ export const skills: SkillGroup[] = [
     label: 'AI & MACHINE LEARNING',
     title: 'RAG, Embeddings, Vector Search',
     description: 'Document processing, embeddings, retrieval, local LLM integration, and clustering analysis.',
+    usedIn: 'Doc RAG Bot (RAG, embeddings, pgvector, LlamaIndex, Ollama) · Customer Segmentation (scikit-learn, K-Means)',
     items: ['RAG', 'Embeddings', 'Vector search', 'LlamaIndex', 'Ollama', 'scikit-learn', 'K-Means'],
   },
   {
@@ -344,6 +438,7 @@ export const skills: SkillGroup[] = [
     label: 'CLOUD, DEVOPS & TESTING',
     title: 'GitHub Actions, Cloudflare, AWS',
     description: 'Version control, CI workflows, API testing, serverless deployment, and cloud fundamentals.',
+    usedIn: 'Machine Sensor API (pytest) · OrderSync (pytest) · Sales Analytics (GitHub Actions, Cloudflare) · AWS Certified Cloud Practitioner',
     items: ['Git', 'GitHub', 'GitHub Actions', 'Postman', 'Cloudflare Workers', 'Cloudflare Pages', 'AWS', 'pytest'],
   },
 ]

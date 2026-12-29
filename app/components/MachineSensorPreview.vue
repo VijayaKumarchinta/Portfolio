@@ -27,7 +27,7 @@ const metrics = [
       </span>
     </div>
 
-    <ol class="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <ol class="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
       <li
         v-for="stage in stages"
         :key="stage.index"
@@ -50,7 +50,7 @@ const metrics = [
       <dl class="mt-3 grid grid-cols-3 gap-2">
         <div v-for="metric in metrics" :key="metric.label" class="rounded-lg border border-line bg-surface/40 px-3 py-2.5">
           <dt class="font-mono text-[9.5px] tracking-[0.08em] text-faint uppercase">{{ metric.label }}</dt>
-          <dd class="mt-1 font-display text-xl leading-none font-bold tracking-[-0.03em] text-ink">{{ metric.value }}</dd>
+          <dd class="mt-1 font-display text-xl leading-none font-semibold tracking-[-0.01em] text-ink">{{ metric.value }}</dd>
         </div>
       </dl>
       <div class="mt-3 flex h-1.5 overflow-hidden rounded-full bg-surface" aria-hidden="true">

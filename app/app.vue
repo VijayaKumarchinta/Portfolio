@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import JayJourney from '~/components/jay/JayJourney.vue'
+import JayWorld from '~/components/jay/JayWorld.vue'
 import { site } from '~/data/portfolio'
 
 const jsonLd = {
@@ -48,6 +48,6 @@ useHead({
       <NuxtPage />
     </main>
     <SiteFooter />
-    <JayJourney />
+    <JayWorld />
   </div>
 </template>

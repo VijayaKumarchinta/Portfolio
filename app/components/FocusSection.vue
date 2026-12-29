@@ -5,8 +5,9 @@ import { focusAreas } from '~/data/portfolio'
 <template>
   <section id="focus" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="focus-title">
     <SectionHeading
-      path="/home/vijaya/focus"
-      label="ENGINEERING_FOCUS"
+      path="~/vijaya/focus"
+      chapter="Ch 02 · About Me"
+      label="WHAT_I_FOCUS_ON"
       title="Technical"
       highlight="Focus."
       heading-id="focus-title"
@@ -23,7 +24,7 @@ import { focusAreas } from '~/data/portfolio'
         <p class="font-mono text-[11px] font-semibold tracking-[0.16em] text-accent-2 uppercase">
           {{ area.index }} <span class="text-faint">/</span> {{ area.tag }}
         </p>
-        <h3 class="mt-3 font-display text-[22px] leading-tight font-bold tracking-[-0.03em] text-ink">
+        <h3 class="mt-3 font-display text-[22px] leading-tight font-semibold tracking-[-0.012em] text-ink">
           {{ area.title }}
         </h3>
         <p class="mt-3 text-[15px] leading-[1.7] text-muted">{{ area.description }}</p>

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { jayChapters } from '~/data/jayStory'
 import { navItems, site } from '~/data/portfolio'
+import { useJayJourney } from '~/composables/useJayJourney'
 import { useScrollSpy } from '~/composables/useScrollSpy'
 
 const config = useRuntimeConfig()
 const resumeHref = computed(() => `${config.app.baseURL}${site.resumeFile}`)
 
+const { chapter: activeChapter, progress, skipped } = useJayJourney()
 const sectionIds = navItems.map((item) => item.href.replace('#', ''))
-const { active } = useScrollSpy(sectionIds, 0.4)
+const { active: activeSection } = useScrollSpy(sectionIds, 0.4)
 
 const menuOpen = ref(false)
 const scrolled = ref(false)
@@ -67,35 +70,35 @@ onBeforeUnmount(() => {
   <header
     ref="headerEl"
     class="fixed inset-x-0 top-0 z-50 transition-colors duration-300"
-    :class="scrolled || menuOpen ? 'border-b border-line bg-bg/90 backdrop-blur-xl' : 'bg-transparent'"
+    :class="scrolled || menuOpen ? 'border-b border-line bg-bg/92 backdrop-blur-lg' : 'bg-transparent'"
   >
     <div class="shell flex h-[72px] items-center justify-between gap-3">
       <a
         href="#top"
-        class="group inline-flex min-h-11 items-center gap-2 font-mono text-sm text-muted transition-colors hover:text-ink"
+        class="group inline-flex min-h-11 items-center gap-2.5 text-ink transition-colors"
       >
-        <span class="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface/70 text-accent-2 transition-colors group-hover:border-accent-2">
-          <AppIcon name="terminal" :size="16" />
+        <span class="grid h-8 w-8 place-items-center rounded-[9px] border border-accent/45 bg-accent/10 font-display text-[13px] font-semibold text-accent transition-colors group-hover:border-accent">
+          VK
         </span>
-        <span class="text-ink">~/</span><span class="font-semibold tracking-tight text-ink">vijaya</span>
-        <span class="hidden rounded-full border border-line px-2 py-0.5 text-[10px] tracking-[0.12em] text-faint uppercase sm:inline">portfolio</span>
+        <span class="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">Vijaya Kumar</span>
+        <span class="hidden rounded-full border border-line px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-faint uppercase 2xl:inline">Portfolio</span>
         <span class="sr-only">— Chinta Vijaya Kumar, back to top</span>
       </a>
 
-      <!-- Desktop navigation -->
-      <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Section navigation">
+      <!-- Desktop chapter navigation -->
+      <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Chapter navigation">
         <a
-          v-for="item in navItems"
-          :key="item.href"
-          :href="item.href"
-          class="relative rounded-full px-3 py-2 text-sm transition-colors duration-200"
-          :class="active === item.href.replace('#', '') ? 'bg-white/[0.05] text-ink' : 'text-muted hover:bg-white/[0.04] hover:text-ink'"
-          :aria-current="active === item.href.replace('#', '') ? 'location' : undefined"
+          v-for="(item, index) in jayChapters"
+          :key="item.id"
+          :href="`#${item.primarySectionId}`"
+          class="relative rounded-full px-2.5 py-2 text-[13px] transition-colors duration-200"
+          :class="activeChapter === index ? 'bg-accent/10 text-ink' : 'text-muted hover:bg-white/[0.035] hover:text-ink'"
+          :aria-current="activeChapter === index ? 'location' : undefined"
         >
-          {{ item.label }}
+          <span class="chapter-num" :class="{ 'is-active': activeChapter === index }">{{ item.number }}</span>{{ item.navLabel }}
           <span
-            v-if="active === item.href.replace('#', '')"
-            class="absolute inset-x-3 -bottom-0.5 h-px bg-accent-2"
+            v-if="activeChapter === index"
+            class="absolute inset-x-2.5 -bottom-0.5 h-px bg-accent"
             aria-hidden="true"
           />
         </a>
@@ -137,29 +140,56 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <!-- Journey progress line -->
+    <div v-if="!skipped" class="header-progress" aria-hidden="true">
+      <span :style="{ transform: `scaleX(${progress})` }" />
+    </div>
+
     <!-- Mobile / tablet navigation -->
     <Transition name="menu">
       <nav
         v-show="menuOpen"
         id="mobile-navigation"
-        class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-bg/95 backdrop-blur-xl xl:hidden"
+        class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-bg/96 backdrop-blur-xl xl:hidden"
         aria-label="Mobile section navigation"
       >
-        <div class="shell flex flex-col gap-4 py-4">
-          <ul class="grid gap-1 sm:grid-cols-2">
-            <li v-for="item in navItems" :key="item.href">
+        <div class="shell flex flex-col gap-5 py-4">
+          <div>
+            <p class="mono-label">Journey chapters</p>
+            <ul class="mt-2 grid gap-1 sm:grid-cols-2">
+              <li v-for="(item, index) in jayChapters" :key="item.id">
+                <a
+                  :href="`#${item.primarySectionId}`"
+                  class="flex min-h-12 items-center justify-between gap-3 rounded-xl px-4 font-mono text-sm transition-colors"
+                  :class="activeChapter === index ? 'bg-accent/10 text-ink' : 'text-muted hover:bg-white/[0.035] hover:text-ink'"
+                  :aria-current="activeChapter === index ? 'location' : undefined"
+                  @click="closeMenu()"
+                >
+                  <span class="min-w-0">
+                    <span class="mr-2 text-accent">{{ item.number }}</span>{{ item.title }}
+                  </span>
+                  <span v-if="activeChapter === index" class="h-1.5 w-1.5 flex-none rounded-full bg-accent" aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="border-t border-line pt-4">
+            <p class="mono-label">Jump to section</p>
+            <div class="mt-2 flex flex-wrap gap-2">
               <a
+                v-for="item in navItems"
+                :key="item.href"
                 :href="item.href"
-                class="flex min-h-12 items-center justify-between rounded-xl px-4 font-mono text-sm transition-colors"
-                :class="active === item.href.replace('#', '') ? 'bg-white/[0.06] text-ink' : 'text-muted hover:bg-white/[0.04] hover:text-ink'"
-                :aria-current="active === item.href.replace('#', '') ? 'location' : undefined"
+                class="inline-flex min-h-11 items-center rounded-full border border-line bg-surface/40 px-4 font-mono text-xs transition-colors"
+                :class="activeSection === item.href.replace('#', '') ? 'border-accent/60 text-ink' : 'text-muted hover:text-ink'"
                 @click="closeMenu()"
               >
-                <span><span class="mr-2 text-accent-2">›</span>{{ item.label }}</span>
-                <span v-if="active === item.href.replace('#', '')" class="h-1.5 w-1.5 rounded-full bg-accent-2" aria-hidden="true" />
+                {{ item.label }}
               </a>
-            </li>
-          </ul>
+            </div>
+          </div>
+
           <div class="flex flex-wrap gap-2 border-t border-line pt-4">
             <a :href="resumeHref" download class="btn btn-ghost flex-1" @click="closeMenu()">
               <AppIcon name="download" :size="16" />
@@ -182,6 +212,38 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.chapter-num {
+  margin-right: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--color-faint);
+}
+
+.chapter-num.is-active {
+  color: var(--color-accent);
+}
+
+.header-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(236, 224, 204, 0.07);
+  pointer-events: none;
+}
+
+.header-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(143, 180, 171, 0.55), var(--color-accent));
+  transform-origin: left center;
+  transition: transform 0.12s linear;
+}
+
 .menu-enter-active,
 .menu-leave-active {
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -191,5 +253,13 @@ onBeforeUnmount(() => {
 .menu-leave-to {
   opacity: 0;
   transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-progress span,
+  .menu-enter-active,
+  .menu-leave-active {
+    transition: none;
+  }
 }
 </style>

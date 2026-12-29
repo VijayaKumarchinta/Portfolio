@@ -422,9 +422,9 @@ onBeforeUnmount(() => {
   --bg-intensity: 1;
   --domain-iot: var(--color-accent);
   --domain-backend: var(--color-cyan);
-  --domain-ai: #c3b8d8;
+  --domain-ai: #c9a27a;
   --domain-data: var(--color-warn);
-  --domain-shared: #d7e0d2;
+  --domain-shared: #e9dfcd;
 
   position: fixed;
   inset: 0;
@@ -440,7 +440,7 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 64% 60% at 50% 42%, rgba(11, 19, 26, 0.5) 0%, rgba(11, 19, 26, 0.26) 56%, transparent 100%);
+  background: radial-gradient(ellipse 64% 60% at 50% 42%, rgba(15, 13, 11, 0.55) 0%, rgba(15, 13, 11, 0.28) 56%, transparent 100%);
 }
 
 .bg-layer {
@@ -454,9 +454,9 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(1100px 560px at 78% -8%, rgba(127, 166, 126, 0.13), transparent 62%),
-    radial-gradient(820px 460px at -8% 28%, rgba(127, 216, 200, 0.06), transparent 60%),
-    linear-gradient(180deg, #0b131a, var(--color-bg) 55%, #0b131a);
+    radial-gradient(1100px 560px at 78% -8%, rgba(215, 146, 98, 0.11), transparent 62%),
+    radial-gradient(820px 460px at -8% 28%, rgba(134, 176, 168, 0.07), transparent 60%),
+    linear-gradient(180deg, #0f0d0b, var(--color-bg) 55%, #0f0d0b);
 }
 
 /* 2. Ambient glow */
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
   right: -18vmax;
   width: 64vmax;
   height: 64vmax;
-  background: radial-gradient(closest-side, rgba(127, 166, 126, 0.2), transparent 70%);
+  background: radial-gradient(closest-side, rgba(215, 146, 98, 0.16), transparent 70%);
   animation: bg-drift-a 24s ease-in-out infinite alternate;
 }
 
@@ -480,7 +480,7 @@ onBeforeUnmount(() => {
   left: -18vmax;
   width: 48vmax;
   height: 48vmax;
-  background: radial-gradient(closest-side, rgba(127, 216, 200, 0.1), transparent 70%);
+  background: radial-gradient(closest-side, rgba(134, 176, 168, 0.12), transparent 70%);
   animation: bg-drift-b 28s ease-in-out infinite alternate;
 }
 
@@ -507,10 +507,10 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(206, 216, 205, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(206, 216, 205, 0.05) 1px, transparent 1px),
-    linear-gradient(rgba(206, 216, 205, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(206, 216, 205, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(236, 224, 204, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 224, 204, 0.05) 1px, transparent 1px),
+    linear-gradient(rgba(236, 224, 204, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 224, 204, 0.03) 1px, transparent 1px);
   background-size: 56px 56px, 56px 56px, 224px 224px, 224px 224px;
   -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 20%, transparent 82%);
   mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 20%, transparent 82%);
@@ -635,7 +635,7 @@ onBeforeUnmount(() => {
 /* Compact mobile composition */
 .bp-compact-orbit {
   fill: none;
-  stroke: rgba(206, 216, 205, 0.14);
+  stroke: rgba(236, 224, 204, 0.14);
   stroke-width: 1;
   stroke-dasharray: 2 7;
 }
@@ -801,15 +801,15 @@ onBeforeUnmount(() => {
 
   .bg-grid__pattern {
     background-image:
-      linear-gradient(rgba(206, 216, 205, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(206, 216, 205, 0.04) 1px, transparent 1px);
+      linear-gradient(rgba(236, 224, 204, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236, 224, 204, 0.04) 1px, transparent 1px);
     background-size: 44px 44px, 44px 44px;
     -webkit-mask-image: radial-gradient(ellipse 100% 70% at 50% 30%, #000 25%, transparent 85%);
     mask-image: radial-gradient(ellipse 100% 70% at 50% 30%, #000 25%, transparent 85%);
   }
 
   .site-background::after {
-    background: linear-gradient(180deg, rgba(11, 19, 26, 0.3), rgba(11, 19, 26, 0.46));
+    background: linear-gradient(180deg, rgba(15, 13, 11, 0.35), rgba(15, 13, 11, 0.55));
   }
 
   .bg-blueprint {

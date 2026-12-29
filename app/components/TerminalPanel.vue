@@ -107,10 +107,10 @@ const quickCommands = terminalIntro
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-line bg-bg-2/85 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.7)] backdrop-blur-sm">
+  <div class="overflow-hidden rounded-[16px] border border-line bg-[#191511]/95 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
     <div class="flex items-center gap-3 border-b border-line bg-surface/70 px-4 py-3">
       <span class="window-dots" aria-hidden="true"><i /><i /><i /></span>
-      <span class="truncate font-mono text-[11px] tracking-wide text-muted">vijaya@portfolio: ~</span>
+      <span class="truncate font-mono text-[11px] tracking-wide text-muted">vijaya@workspace: ~</span>
       <span class="ml-auto hidden font-mono text-[10px] tracking-[0.12em] text-faint uppercase sm:inline">whoami</span>
     </div>
 
@@ -140,8 +140,8 @@ const quickCommands = terminalIntro
         </div>
       </div>
 
-      <form class="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface/60 px-3 transition-colors focus-within:border-accent-2 focus-within:ring-2 focus-within:ring-accent-2/40" @submit.prevent="run(input)">
-        <label for="terminal-input" class="font-mono text-sm font-semibold text-accent-2">
+      <form class="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface/60 px-3 transition-colors focus-within:border-accent/70 focus-within:ring-2 focus-within:ring-accent/30" @submit.prevent="run(input)">
+        <label for="terminal-input" class="font-mono text-sm font-semibold text-accent">
           <span aria-hidden="true">$</span>
           <span class="sr-only">Terminal command</span>
         </label>

@@ -4,11 +4,12 @@ import { about } from '~/data/portfolio'
 
 <template>
   <section id="about" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="about-title">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-14">
+    <div class="grid gap-10 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:items-start xl:gap-14">
       <div>
         <SectionHeading
-          path="/home/vijaya/about"
-          label="ABOUT_THE_BUILDER"
+          path="~/vijaya/about"
+          chapter="Ch 02 · About Me"
+          label="PROFILE"
           title="About."
           heading-id="about-title"
         />

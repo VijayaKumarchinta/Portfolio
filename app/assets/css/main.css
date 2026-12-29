@@ -1,39 +1,49 @@
 @import "tailwindcss";
 
 @theme {
-  /* Dark terminal palette (starting values from the brief, tuned to the existing identity) */
-  --color-bg: #101820;
-  --color-bg-2: #0b131a;
-  --color-surface: #161f28;
-  --color-surface-2: #1c2732;
-  --color-ink: #ecebe3;
-  --color-ink-soft: #dfe7df;
-  --color-muted: #a3b2a8;
-  --color-faint: #8d9e93;
-  --color-accent: #b9cfa8;
-  --color-accent-2: #7fa67e;
-  --color-good: #8dcda8;
-  --color-warn: #e3c278;
-  --color-bad: #c98a8a;
-  --color-cyan: #7fd8c8;
-  --color-line: rgba(206, 216, 205, 0.16);
-  --color-line-2: rgba(206, 216, 205, 0.09);
+  /*
+   * "Basalt & Copper" palette.
+   * A warm, mineral-inspired neutral base keeps long reading comfortable and
+   * avoids the usual black-and-neon developer look. Copper is the single
+   * primary accent for actions and highlights; verdigris (pale petrol) is the
+   * restrained secondary accent for labels, data, and diagrams.
+   */
+  --color-bg: #14120f;
+  --color-bg-2: #0f0d0b;
+  --color-surface: #1e1a15;
+  --color-surface-2: #29241d;
+  --color-ink: #f2ecdf;
+  --color-ink-soft: #e3dac9;
+  --color-muted: #b9ad9a;
+  --color-faint: #9a8e7b;
+  --color-accent: #d79262;
+  --color-accent-2: #8fb4ab;
+  --color-good: #93b89b;
+  --color-warn: #e0b673;
+  --color-bad: #cf8d7d;
+  --color-cyan: #8fb4ab;
+  --color-line: rgba(236, 224, 204, 0.16);
+  --color-line-2: rgba(236, 224, 204, 0.08);
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Fraunces gives headings an editorial engineering identity; Manrope stays
+     readable for long copy; JetBrains Mono is kept for technical labels only. */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @layer base {
   :root {
     color-scheme: dark;
+    --jay-copper: #d79262;
+    --jay-verdigris: #86b0a8;
   }
 
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
     scrollbar-width: thin;
-    scrollbar-color: rgba(206, 216, 205, 0.22) transparent;
+    scrollbar-color: rgba(236, 224, 204, 0.22) transparent;
   }
 
   html::-webkit-scrollbar {
@@ -42,7 +52,7 @@
   }
 
   html::-webkit-scrollbar-thumb {
-    background: rgba(206, 216, 205, 0.22);
+    background: rgba(236, 224, 204, 0.22);
     border-radius: 99px;
   }
 
@@ -53,8 +63,8 @@
   }
 
   ::selection {
-    background: rgba(185, 207, 168, 0.28);
-    color: #ffffff;
+    background: rgba(215, 146, 98, 0.3);
+    color: #fff7ec;
   }
 
   :focus-visible {
@@ -87,7 +97,7 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
+      animation-iteration-count: infinite !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -98,88 +108,139 @@
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10;
   }
 
-  /* Reserve space for Jay's desktop rail or compact dock so content is never covered. */
+  /*
+   * Journey layout:
+   * - Desktop (>= 1024px): the canvas fills the viewport and a right-hand 3D
+   *   stage is reserved so content and footer never sit under Jay.
+   * - Tablet/phone: the canvas becomes a bottom 3D strip that holds Jay, the
+   *   narration panel, and the controls; content gets matching bottom padding.
+   * - When Jay is hidden (skip), all reserved space collapses.
+   */
   .app-shell {
-    --jay-gutter: 248px;
-    --jay-dock-space: 84px;
+    --jay-stage: 0px;
+    --jay-band: 0px;
+    position: relative;
   }
 
-  @media (max-width: 639.98px) {
+  @media (min-width: 1024px) {
     .app-shell {
-      --jay-dock-space: 108px;
+      --jay-stage: clamp(300px, 31vw, 450px);
     }
-  }
 
-  @media (max-width: 1279.98px) {
-    .app-shell {
-      padding-bottom: calc(var(--jay-dock-space) + env(safe-area-inset-bottom, 0px));
-    }
-  }
-
-  @media (min-width: 1280px) {
     .app-shell > main,
     .app-shell > footer {
-      padding-right: var(--jay-gutter);
+      padding-right: var(--jay-stage);
+    }
+  }
+
+  @media (max-width: 1023.98px) {
+    .app-shell {
+      --jay-band: 224px;
+      padding-bottom: calc(var(--jay-band) + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    .app-shell {
+      --jay-band: 232px;
     }
   }
 
   html.jay-skipped .app-shell {
-    --jay-gutter: 0px;
-    --jay-dock-space: 0px;
+    --jay-stage: 0px;
+    --jay-band: 0px;
+    padding-bottom: 0;
+  }
+
+  html.jay-skipped .app-shell > main,
+  html.jay-skipped .app-shell > footer {
+    padding-right: 0;
+  }
+
+  .app-shell > main,
+  .app-shell > footer {
+    position: relative;
+    z-index: 10;
   }
 
   .eyebrow {
-    @apply flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] font-medium tracking-[0.18em] text-accent-2 uppercase;
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] font-medium tracking-[0.16em] text-accent-2 uppercase;
   }
 
   .eyebrow-path {
-    @apply text-faint normal-case tracking-normal;
+    @apply text-faint normal-case tracking-[0.02em];
+  }
+
+  .chapter-badge {
+    @apply inline-flex items-center rounded-full border border-[rgba(215,146,98,0.36)] bg-[rgba(215,146,98,0.1)] px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.1em] text-[#f0c7a6] uppercase;
   }
 
   .section-title {
-    @apply mt-4 font-display text-[clamp(2.1rem,4.6vw,3.4rem)] leading-[1.02] font-bold tracking-[-0.045em] text-ink;
+    @apply mt-4 font-display text-[clamp(2.15rem,4.6vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.022em] text-ink;
   }
 
   .section-lead {
-    @apply mt-5 max-w-2xl text-[17px] leading-[1.75] text-muted;
+    @apply mt-5 max-w-2xl text-[17px] leading-[1.78] text-muted;
   }
 
   .chip {
-    @apply inline-flex items-center rounded-full border border-line bg-bg-2/50 px-2.5 py-1 font-mono text-[11px] leading-none text-muted;
+    @apply inline-flex items-center rounded-md border border-line bg-[rgba(20,17,14,0.55)] px-2.5 py-1 font-mono text-[10.5px] leading-none text-muted;
   }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-semibold transition duration-200;
   }
 
   .btn-primary {
-    @apply bg-ink text-bg hover:-translate-y-0.5 hover:bg-white;
+    @apply text-[#1c120b] hover:-translate-y-0.5;
+    background: var(--color-accent);
+    box-shadow:
+      0 12px 26px -18px rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+
+  .btn-primary:hover {
+    background: #e3a377;
   }
 
   .btn-ghost {
-    @apply border border-line bg-surface/40 text-ink hover:-translate-y-0.5 hover:border-accent-2 hover:text-white;
+    @apply border border-line text-ink hover:-translate-y-0.5 hover:border-accent/70 hover:text-white;
+    background: rgba(30, 26, 21, 0.72);
   }
 
   .icon-link {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface/40 text-muted transition duration-200 hover:border-accent-2 hover:text-accent;
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-[10px] border border-line bg-[rgba(30,26,21,0.72)] text-muted transition duration-200 hover:border-accent/70 hover:text-accent;
   }
 
+  /* Warm mineral surface for cards. Solid and calm instead of heavy glass. */
   .card {
-    @apply rounded-2xl border border-line bg-gradient-to-b from-surface to-bg-2;
+    @apply relative rounded-[14px];
+    border: 1px solid var(--color-line);
+    background: linear-gradient(180deg, #211d17, #1a1713);
+    box-shadow:
+      0 22px 50px -36px rgba(0, 0, 0, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  }
+
+  .featured-card {
+    border-color: rgba(215, 146, 98, 0.42);
+    box-shadow:
+      0 28px 64px -36px rgba(0, 0, 0, 0.85),
+      inset 0 2px 0 rgba(215, 146, 98, 0.32);
   }
 
   .mono-label {
-    @apply font-mono text-[11px] font-semibold tracking-[0.16em] text-accent-2 uppercase;
+    @apply font-mono text-[10.5px] font-semibold tracking-[0.16em] text-accent-2 uppercase;
   }
 
   /* Preview panels (no external screenshots needed) */
   .preview-grid {
-    background-color: #0b141c;
+    background-color: #1b1611;
     background-image:
-      linear-gradient(rgba(206, 216, 205, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(206, 216, 205, 0.055) 1px, transparent 1px),
-      radial-gradient(600px 260px at 75% 0%, rgba(127, 166, 126, 0.16), transparent 65%),
-      linear-gradient(180deg, #0e1a24, #0a1219);
+      linear-gradient(rgba(236, 224, 204, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236, 224, 204, 0.055) 1px, transparent 1px),
+      radial-gradient(600px 260px at 75% 0%, rgba(215, 146, 98, 0.13), transparent 65%),
+      linear-gradient(180deg, #221c16, #191511);
     background-size: 34px 34px, 34px 34px, auto, auto;
   }
 
@@ -209,11 +270,11 @@
   }
 
   .tok-str {
-    color: #d6b98a;
+    color: #cfb28a;
   }
 
   .tok-var {
-    color: #c3b8d8;
+    color: #d8c3a5;
   }
 
   .tok-comment {
@@ -230,15 +291,15 @@
   }
 
   .window-dots i:nth-child(1) {
-    background: var(--color-bad);
+    background: #b06a5a;
   }
 
   .window-dots i:nth-child(2) {
-    background: var(--color-warn);
+    background: #d6a25e;
   }
 
   .window-dots i:nth-child(3) {
-    background: var(--color-good);
+    background: #86a98a;
   }
 }
 

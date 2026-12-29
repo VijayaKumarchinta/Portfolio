@@ -21,7 +21,7 @@ const stages = [
       </span>
     </div>
 
-    <ol class="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <ol class="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
       <li
         v-for="stage in stages"
         :key="stage.index"
@@ -51,7 +51,7 @@ const stages = [
         <path
           d="M0,46 L33,40 L66,44 L99,31 L132,38 L165,22 L198,30 L231,18 L264,27 L297,15 L330,22 L363,16 L400,20"
           fill="none"
-          stroke="#b9cfa8"
+          stroke="#d79262"
           stroke-width="1.5"
           stroke-linejoin="round"
           stroke-linecap="round"

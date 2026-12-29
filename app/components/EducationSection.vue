@@ -5,15 +5,16 @@ import { certifications, education } from '~/data/portfolio'
 <template>
   <section id="education" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="edu-title">
     <SectionHeading
-      path="/home/vijaya/education"
-      label="CREDENTIALS"
+      path="~/vijaya/education"
+      chapter="Ch 05 · Education & Certifications"
+      label="ACADEMIC_RECORDS"
       title="Education &"
       highlight="Credentials."
       heading-id="edu-title"
       lead="The formal background behind the engineering work shown above."
     />
 
-    <div class="mt-10 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div class="mt-10 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <article class="card p-5 sm:p-6" data-reveal>
         <div class="flex items-start gap-4">
           <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-bg-2/70 text-accent" aria-hidden="true">
@@ -21,7 +22,7 @@ import { certifications, education } from '~/data/portfolio'
           </span>
           <div class="min-w-0">
             <p class="mono-label">Education</p>
-            <h3 class="mt-2 font-display text-[21px] leading-tight font-bold tracking-[-0.03em] text-ink">
+            <h3 class="mt-2 font-display text-[21px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               {{ education.degree }}
             </h3>
             <p class="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">{{ education.institution }}</p>
@@ -51,7 +52,7 @@ import { certifications, education } from '~/data/portfolio'
           </span>
           <div>
             <p class="mono-label">Certifications</p>
-            <h3 id="certs-title" class="mt-2 font-display text-[21px] leading-tight font-bold tracking-[-0.03em] text-ink">
+            <h3 id="certs-title" class="mt-2 font-display text-[21px] leading-tight font-semibold tracking-[-0.01em] text-ink">
               Verified credentials
             </h3>
           </div>

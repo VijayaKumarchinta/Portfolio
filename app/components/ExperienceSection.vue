@@ -5,8 +5,9 @@ import { experience } from '~/data/portfolio'
 <template>
   <section id="experience" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="exp-title">
     <SectionHeading
-      path="/home/vijaya/experience"
-      label="WHERE_I_HAVE_BEEN"
+      path="~/vijaya/experience"
+      chapter="Ch 02 · About Me"
+      label="WHERE_I_HAVE_WORKED"
       title="Experience."
       heading-id="exp-title"
       lead="Two engineering internships building data pipelines, REST APIs, and IIoT telemetry platforms."
@@ -31,7 +32,7 @@ import { experience } from '~/data/portfolio'
           </span>
 
           <span class="min-w-0">
-            <span class="block font-display text-[clamp(1.3rem,2.4vw,1.75rem)] leading-[1.08] font-bold tracking-[-0.04em] text-ink">
+            <span class="block font-display text-[clamp(1.3rem,2.4vw,1.75rem)] leading-[1.1] font-semibold tracking-[-0.012em] text-ink">
               {{ job.organization }}
             </span>
             <span class="mt-1.5 block text-[15px] leading-snug font-medium text-ink-soft">{{ job.role }}</span>

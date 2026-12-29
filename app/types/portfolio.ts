@@ -32,7 +32,12 @@ export interface Project {
   category: string
   summary: string
   problem: string
+  purpose: string
   contribution: string
+  architecture: string[]
+  decisions: string[]
+  evidence: string
+  demonstrates: string
   highlights: string[]
   stack: string[]
   repoUrl: string
@@ -45,6 +50,7 @@ export interface SkillGroup {
   label: string
   title: string
   description: string
+  usedIn: string
   items: string[]
 }
 

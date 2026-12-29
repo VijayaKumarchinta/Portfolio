@@ -6,6 +6,7 @@ defineProps<{
   highlight?: string
   lead?: string
   headingId: string
+  chapter?: string
 }>()
 </script>
 
@@ -13,6 +14,7 @@ defineProps<{
   <header class="max-w-3xl" data-reveal>
     <p class="eyebrow">
       <span class="eyebrow-path" aria-hidden="true">{{ path }}</span>
+      <span v-if="chapter" class="chapter-badge">{{ chapter }}</span>
       <span aria-hidden="true">{{ label }}</span>
     </p>
     <h2 :id="headingId" class="section-title">

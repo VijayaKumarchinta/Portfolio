@@ -8,20 +8,21 @@ const resumeHref = computed(() => `${config.app.baseURL}${site.resumeFile}`)
 
 <template>
   <section id="top" class="relative overflow-hidden pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-36 lg:pb-24" aria-labelledby="hero-title">
-    <div class="shell grid items-center gap-12 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] lg:gap-14">
-      <div>
+    <div class="shell">
+      <div class="max-w-[46rem]">
         <p class="eyebrow" data-hero>
-          <span class="eyebrow-path" aria-hidden="true">~/vijaya/portfolio</span>
-          <span aria-hidden="true">ROOT</span>
+          <span class="eyebrow-path" aria-hidden="true">~/vijaya</span>
+          <span class="chapter-badge">Ch 01 · Welcome and Introduction</span>
+          <span aria-hidden="true">ENGINEER</span>
         </p>
 
         <h1
           id="hero-title"
-          class="mt-5 font-display text-[clamp(2.55rem,7.2vw,5rem)] leading-[0.94] font-bold tracking-[-0.055em] text-ink"
+          class="mt-5 font-display text-[clamp(2.45rem,7.2vw,5.2rem)] leading-[1.02] font-semibold tracking-[-0.02em] text-ink"
           data-hero
         >
           {{ hero.nameLineOne }}
-          <span class="mt-1 block text-accent">{{ hero.nameLineTwo }}</span>
+          <span class="mt-1 block whitespace-nowrap text-accent">{{ hero.nameLineTwo }}</span>
         </h1>
 
         <p class="mt-6 font-mono text-[13px] leading-relaxed text-accent-2 sm:text-sm" data-hero>
@@ -71,21 +72,20 @@ const resumeHref = computed(() => `${config.app.baseURL}${site.resumeFile}`)
 
         <a
           href="#about"
-          class="group mt-9 inline-flex min-h-11 items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] text-faint uppercase transition-colors hover:text-accent"
+          class="group mt-9 inline-flex min-h-11 items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] text-faint uppercase transition-colors hover:text-accent"
           data-hero
         >
-          <span class="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface/40 text-accent-2 transition-colors group-hover:border-accent-2">
+          <span class="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface/50 text-accent transition-colors group-hover:border-accent">
             <AppIcon name="arrow-down" :size="14" />
           </span>
-          Scroll to explore
-          <span class="sr-only">— About section</span>
+          Scroll to explore — Jay walks with you
+          <span class="sr-only">— go to the About section</span>
         </a>
       </div>
 
-      <div class="relative" data-hero>
-        <div class="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-accent-2/10 blur-3xl" aria-hidden="true" />
+      <div class="mt-10 max-w-2xl" data-hero>
         <TerminalPanel />
-        <p class="mt-3 text-center font-mono text-[10.5px] tracking-[0.08em] text-faint">
+        <p class="mt-3 font-mono text-[10.5px] tracking-[0.08em] text-faint">
           <span aria-hidden="true">$ </span>try the terminal — {{ projects.length }} projects indexed
         </p>
       </div>

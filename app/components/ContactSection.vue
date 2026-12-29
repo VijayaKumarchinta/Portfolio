@@ -22,14 +22,15 @@ function trailingIcon(method: ContactMethod): 'download' | 'arrow-up-right' | 'a
 
 <template>
   <section id="contact" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="contact-title">
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-start lg:gap-14">
+    <div class="grid gap-10 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] xl:items-start xl:gap-14">
       <div>
         <SectionHeading
-          path="/home/vijaya/contact"
-          label="GET_IN_TOUCH"
+          path="~/vijaya/contact"
+          chapter="Ch 06 · Contact"
+          label="CONNECTION_ESTABLISHED"
           title="Contact."
           heading-id="contact-title"
-          lead="Backend & Data Engineer ready for the next build."
+          lead="Open to backend, data engineering, and full-stack roles where reliable systems matter."
         />
         <div class="mt-6 max-w-lg space-y-4 text-[16px] leading-[1.8] text-muted" data-reveal>
           <p>
