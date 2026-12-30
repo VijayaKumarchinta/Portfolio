@@ -167,8 +167,8 @@ public/
   og-image.png
 nuxt.config.ts                 # base URL, SEO tags, fonts, theme colour, Tailwind, static prerender
 package.json
-scripts/generate-jay-model.mjs # builds and validates jay.glb
-scripts/audit-live.cjs         # local Playwright audit helper for the live site
+scripts/
+  generate-jay-model.mjs       # builds and validates jay.glb
 ```
 
 ## The 3D Jay journey
@@ -187,8 +187,9 @@ accents. No third-party model, sprite, or art asset is used.
 - Clips (all present in the file): `Idle`, `Walk`, `WalkBackward`,
   `TurnLeft`, `TurnRight`, `LookAround`, `Wave`, `Point`, `Celebrate`,
   `Entrance`, `LookAtVisitor`, `Think`, `Farewell`.
-- Rebuild with `npm run generate:jay`. The script validates the
-  exported file and prints clip and node counts.
+- Rebuild and validate the model with
+  `node scripts/generate-jay-model.mjs`. The script checks the exported
+  file and prints clip and node counts.
 
 The model is loaded lazily on the client with `GLTFLoader` and the
 `?url` import, so it is emitted under the correct base path. The scene
@@ -502,7 +503,7 @@ npm ci
 npm run dev          # http://localhost:3000/Portfolio/
 npm run typecheck    # Nuxt + Vue TypeScript check
 npm run generate     # static output in .output/public
-npm run generate:jay # optional: rebuild and validate jay.glb
+node scripts/generate-jay-model.mjs # optional: rebuild and validate jay.glb
 ```
 
 The Pages base path is `/Portfolio/`. To build or run against `/`,
@@ -546,32 +547,36 @@ Verified deployment evidence (previous version):
 - On 2026-12-28, the live portfolio URL returned HTTP 200 and the
   resume PDF returned HTTP 200 with `application/pdf`.
 
-This redesign is on the pushed branch `feat/v8-porcelain-journey`, but it
-is not merged to `main` and is not deployed yet. The GitHub Actions deploy
-workflow still builds from `main`. To make this redesign live, merge it to
-`main` or change the deploy workflow trigger.
+The current redesign is not deployed yet. At the time of this check,
+local `main` is 5 commits ahead of `origin/main`, so the GitHub Pages
+site still serves an earlier build. The deploy workflow builds from
+`main` when changes are pushed.
 
 ## Verification status
 
-Checks run on this branch on 2026-12-29:
+Checks run on 2026-12-30 against the generated static build, served
+locally at `/Portfolio/`:
 
 | Check | Result |
 | --- | --- |
-| Push | Passed; `feat/v8-porcelain-journey` pushed to `origin/feat/v8-porcelain-journey` and set to track the remote branch |
-| `npm run typecheck` | Failed; one parse error in `app/data/jayStory.ts` |
-| `npm run generate` | Not run yet |
-| Browser run on the generated static build | Not run yet |
+| `npm run typecheck` | Passed; exit code 0 |
+| `npm run generate` | Passed; build complete, 4 routes prerendered |
+| Section order and IDs | Passed; 10 sections render once in order, no duplicate IDs |
+| Six-chapter journey (desktop and mobile) | Passed; chapters activate 01 → 06 on scroll down and 06 → 01 on scroll up; Projects is chapter 04 |
+| Pause/resume and narration hide/show | Passed |
+| Keyboard skip link and pause toggle | Passed |
+| Reduced-motion mode | Passed; static idle frame, chapter and narration follow scroll |
+| Doorway and exhibit pointer interaction (desktop) | Passed; hover cursor, doorway transition, and both exhibit panels with matching content |
+| WebGL unavailable and GLB load failure | Passed; static fallback shown, page content stays usable |
+| Browser console and local asset requests | Passed; no console errors, page errors, or failed local asset requests |
 
-What failed:
+The model script was verified earlier on 2026-12-29 (`node
+scripts/generate-jay-model.mjs`; all 13 clips verified); the model file
+was not changed in this pass.
 
-- `npm run typecheck` reported errors at `app/data/jayStory.ts:137`.
-  The next step is to fix that file and re-run typecheck.
-
-What that means:
-
-- The branch is pushed, but the current working tree does not typecheck.
-  I will not call this redesign verified until the repo builds cleanly and
-  the browser checks pass.
+Browser checks used an external Playwright installation, not a project
+dependency. They were not run against the deployed site. No
+screen-reader or low-end-device audit was done.
 
 ## Known limitations
 

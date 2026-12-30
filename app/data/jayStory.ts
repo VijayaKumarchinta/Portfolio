@@ -473,11 +473,11 @@ export const skillNarration: Record<string, JayNarrationEntry> = {
  * narration.
  */
 export const exhibitContent: Record<string, { heading: string; text: string }> = {
-  plantview: {
+  'exhibit-plantview': {
     heading: 'PlantView — Line 30 Live Dashboard',
     text: "I co-developed PlantView to monitor Line 30 while it runs. Excel readings become a clean Parquet dataset with stable message IDs, then an MQTT publisher replays them into a Flask and Socket.IO backend. Validated readings go into PostgreSQL with alarm logic, and a Vue 3 dashboard shows live KPIs, trends, and event history. I cared most about reliable ingestion: idempotent inserts and readings that stay visible while the line is moving.",
   },
-  'machine-sensor-api': {
+  'exhibit-machine-sensor-api': {
     heading: 'Machine Sensor API — safe repeated imports',
     text: 'I built this API in route, service, and database layers. A bulk importer loads 55,918 readings across 12 machines through batched inserts and a SHA-256 import ledger, so running the same import twice does not create duplicates. It also has per-row validation, pagination, min, max, and average statistics, streaming CSV exports, and 53 pytest tests. The part I am proudest of is the ledger that makes idempotent ingestion simple to reason about.',
   },

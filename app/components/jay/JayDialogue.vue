@@ -301,14 +301,14 @@ onBeforeUnmount(() => {
   font-weight: 500;
   letter-spacing: 0.14em;
   line-height: 1.3;
-  color: var(--color-accent);
+  color: #c89a76;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .jay-dialogue__narrator span {
-  color: var(--color-faint);
+  color: #a89e8d;
 }
 
 .jay-dialogue__close {
@@ -320,7 +320,7 @@ onBeforeUnmount(() => {
   place-items: center;
   margin: -8px -8px -8px 0;
   border-radius: 999px;
-  color: var(--color-faint);
+  color: #a89e8d;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
 
 .jay-dialogue__close:hover {
   background: rgba(236, 224, 204, 0.08);
-  color: var(--color-ink);
+  color: #f2ecdc;
 }
 
 .jay-dialogue__body {
@@ -369,14 +369,14 @@ onBeforeUnmount(() => {
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.28;
-  color: var(--color-ink);
+  color: #f2ecdc;
 }
 
 .jay-dialogue__text {
   margin-top: 4px;
   font-size: 12.5px;
   line-height: 1.55;
-  color: var(--color-ink-soft);
+  color: #d8d0c1;
 }
 
 .jay-dialogue__meta {
@@ -384,11 +384,11 @@ onBeforeUnmount(() => {
   padding-top: 6px;
   border-top: 1px solid rgba(236, 224, 204, 0.1);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.11em;
   line-height: 1.4;
-  color: var(--color-faint);
+  color: #a89e8d;
   text-transform: uppercase;
 }
 
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
-  color: var(--color-muted);
+  color: #b3a894;
   text-transform: uppercase;
   transition:
     border-color 0.2s ease,
@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
 
 .jay-note-toggle:hover {
   border-color: rgba(215, 146, 98, 0.6);
-  color: var(--color-ink);
+  color: #f2ecdc;
 }
 
 @media (min-width: 1024px) {
@@ -457,8 +457,9 @@ onBeforeUnmount(() => {
   }
 
   .jay-dialogue__close {
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
+    margin: -14px -14px -14px 0;
   }
 
   .jay-note-toggle {

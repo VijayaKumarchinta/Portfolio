@@ -522,7 +522,7 @@ async function initScene(): Promise<void> {
   // ---------------------------------------------------------------------------
   // Pointer interaction for the explorable world (Phase 3 slice)
   // ---------------------------------------------------------------------------
-  let raycaster: ThreeNS.Raycaster | null = null
+  let raycaster: ThreeNS.Raycaster | null = new T.Raycaster()
   const pointer = new T.Vector2()
   let lastPointerEvent: PointerEvent | null = null
   let activePointerTargetId: string | null = null
@@ -551,6 +551,7 @@ async function initScene(): Promise<void> {
   function highlightMeshFromMaterial(material: ThreeNS.MeshBasicMaterial): ThreeNS.Mesh {
     const mesh = new T.Mesh(new T.SphereGeometry(0.12, 12, 8), material)
     mesh.visible = false
+    scene.add(mesh)
     return mesh
   }
 
@@ -688,7 +689,7 @@ async function initScene(): Promise<void> {
     // at each doorway position for this slice. Each doorway gets one marker.
     const doorIdByMarker: Record<string, string> = {}
     for (const door of jaySlice.doorways) {
-      const marker = world.roomMarkers.find((item) => item.group.name === `room-marker-${door.id}`)
+      const marker = world.roomMarkers.find((item) => item.group.name === `room-marker-${door.to}`)
       if (!marker) continue
       marker.group.position.set(door.x, 0, door.z)
       marker.group.visible = true
@@ -696,7 +697,7 @@ async function initScene(): Promise<void> {
     }
 
     for (const door of jaySlice.doorways) {
-      const marker = world.roomMarkers.find((item) => item.group.name === `room-marker-${door.id}`)
+      const marker = world.roomMarkers.find((item) => item.group.name === `room-marker-${door.to}`)
       if (!marker) continue
       registerPointerTarget(
         door.id,
@@ -724,16 +725,27 @@ async function initScene(): Promise<void> {
 
   function stepDoorTransition(dt: number) {
     transitionElapsed += dt
-    const target = pathMod.sampleJayPath(currentProgress)
+    const approachStart = pathMod.sampleJayPath(transitionStartProgress)
+    const approachX = doorTargetX - approachStart.x
+    const approachZ = doorTargetZ - approachStart.z
+    const approachLen = Math.hypot(approachX, approachZ) || 1
 
     if (doorTransitionPhase === 'approaching') {
-      // Move Jay toward the doorway along the current path until he is close enough
-      // to begin the doorway crossing.
-      const doorApproachDist = 1.4
-      const distToDoor = Math.hypot(target.x - doorTargetX, target.z - doorTargetZ)
+      // Walk Jay from his path position toward the doorway until he reaches it,
+      // then begin the doorway crossing.
+      const approachT = clamp01(transitionElapsed / 2.2)
+      const approachedX = approachStart.x + approachX * approachT
+      const approachedZ = approachStart.z + approachZ * approachT
+      jay.position.set(approachedX, pathMod.JAY_GROUND_Y, approachedZ)
 
-      if (distToDoor <= doorApproachDist) {
+      const facingYaw = Math.atan2(approachX, approachZ)
+      const yawDiff = wrapAngle(facingYaw - yaw)
+      yaw = wrapAngle(yaw + yawDiff * (1 - Math.exp(-9 * dt)))
+      jay.rotation.y = yaw
+
+      if (approachT >= 1) {
         doorTransitionPhase = 'entering'
+        transitionElapsed = 0
         navigation.setState('entering')
         // Prepare the cut once Jay is at the doorway.
         camPos.x = doorTargetX
@@ -743,16 +755,6 @@ async function initScene(): Promise<void> {
         return
       }
 
-      // Walk Jay toward the door target along the existing path sampling.
-      const approachT = clamp01(transitionElapsed / 2.2)
-      const approached = pathMod.sampleJayPath(transitionStartProgress + approachT * 0.4)
-      jay.position.set(approached.x, pathMod.JAY_GROUND_Y, approached.z)
-
-      const facingYaw = Math.atan2(approached.dirX, approached.dirZ)
-      const yawDiff = wrapAngle(facingYaw - yaw)
-      yaw = wrapAngle(yaw + yawDiff * (1 - Math.exp(-9 * dt)))
-      jay.rotation.y = yaw
-
       animator.play('walk', { loop: true, timeScale: clamp(transitionElapsed / 1.6, 0.75, 1.6) })
       journey.setAnimationState('walk')
       return
@@ -761,10 +763,11 @@ async function initScene(): Promise<void> {
     if (doorTransitionPhase === 'entering') {
       // Cross the threshold into the next room.
       const enterT = clamp01(transitionElapsed / 1.4)
-      const entered = pathMod.sampleJayPath(currentProgress + enterT * 0.4)
-      jay.position.set(entered.x, pathMod.JAY_GROUND_Y, entered.z)
+      const enteredX = doorTargetX + (approachX / approachLen) * enterT * 1.2
+      const enteredZ = doorTargetZ + (approachZ / approachLen) * enterT * 1.2
+      jay.position.set(enteredX, pathMod.JAY_GROUND_Y, enteredZ)
 
-      const facingYaw = Math.atan2(entered.dirX, entered.dirZ)
+      const facingYaw = Math.atan2(approachX, approachZ)
       const yawDiff = wrapAngle(facingYaw - yaw)
       yaw = wrapAngle(yaw + yawDiff * (1 - Math.exp(-9 * dt)))
       jay.rotation.y = yaw
@@ -874,6 +877,9 @@ async function initScene(): Promise<void> {
     if (!canvas) return
     if (activePointerTargetId) {
       handlePointerTargetClick(activePointerTargetId)
+    } else if (journey.exhibitSelection.value) {
+      navigation.releaseExhibit()
+      journey.releaseExhibit()
     }
   }
 
@@ -900,6 +906,10 @@ async function initScene(): Promise<void> {
   stopWatchers.push(
     watch(journey.chapter, () => {
       world.setActiveChapter(journey.chapter.value)
+      if (journey.exhibitSelection.value) {
+        navigation.releaseExhibit()
+        journey.releaseExhibit()
+      }
       if (journey.reducedMotion.value) renderStatic()
     }),
   )
@@ -956,6 +966,12 @@ async function initScene(): Promise<void> {
     raycaster = null
     pointerTargets.length = 0
     activePointerTargetId = null
+    for (const mesh of pointerHighlightObjects) {
+      mesh.geometry.dispose()
+      const material = mesh.material
+      if (Array.isArray(material)) material.forEach((entry) => entry.dispose())
+      else if (material) material.dispose()
+    }
     pointerHighlightObjects.length = 0
   }
 }

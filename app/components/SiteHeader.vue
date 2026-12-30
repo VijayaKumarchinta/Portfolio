@@ -69,8 +69,11 @@ onBeforeUnmount(() => {
 <template>
   <header
     ref="headerEl"
-    class="fixed inset-x-0 top-0 z-50 transition-colors duration-300"
-    :class="scrolled || menuOpen ? 'border-b border-line bg-bg/92 blur-lg' : 'bg-transparent'"
+    class="site-header fixed inset-x-0 top-0 z-50 transition-colors duration-300"
+    :class="[
+      scrolled || menuOpen ? 'is-glass border-b border-line' : 'bg-transparent',
+      { 'header-over-scrim': !scrolled && !menuOpen && !skipped },
+    ]"
   >
     <div class="shell flex h-[72px] items-center justify-between gap-3">
       <a
@@ -150,7 +153,7 @@ onBeforeUnmount(() => {
       <nav
         v-show="menuOpen"
         id="mobile-navigation"
-        class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-bg/96 blur-xl xl:hidden"
+        class="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-bg/96 backdrop-blur-xl xl:hidden"
         aria-label="Mobile section navigation"
       >
         <div class="shell flex flex-col gap-5 py-4">
@@ -212,6 +215,51 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.site-header {
+  isolation: isolate;
+  --color-muted: #463f37;
+  --color-faint: #463f37;
+  --color-accent: #6f4020;
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(233, 226, 212, 0.88);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.site-header.is-glass::before {
+  opacity: 1;
+}
+
+@media (min-width: 1024px) {
+  .site-header.header-over-scrim {
+    --color-ink: #f3ede2;
+    --color-ink-soft: #ded5c6;
+    --color-muted: #cfc4b3;
+    --color-faint: #b3a792;
+    --color-accent: #e0a170;
+    --color-accent-2: #a9b9a2;
+    --color-line: rgba(236, 224, 204, 0.22);
+  }
+
+  .site-header.header-over-scrim .btn-ghost,
+  .site-header.header-over-scrim .icon-link {
+    --color-ink: #2a2520;
+    --color-muted: #463f37;
+    --color-accent: #6f4020;
+    --color-line: rgba(42, 37, 32, 0.22);
+  }
+}
+
+
 .chapter-num {
   margin-right: 5px;
   font-family: var(--font-mono);
@@ -256,6 +304,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .site-header::before,
   .header-progress span,
   .menu-enter-active,
   .menu-leave-active {

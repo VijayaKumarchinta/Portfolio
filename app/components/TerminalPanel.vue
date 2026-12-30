@@ -107,8 +107,8 @@ const quickCommands = terminalIntro
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-[16px] border border-line bg-[#191511]/95 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
-    <div class="flex items-center gap-3 border-b border-line bg-surface/70 px-4 py-3">
+  <div class="terminal-panel overflow-hidden rounded-[16px] border border-line bg-[#191511]/95 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]">
+    <div class="flex items-center gap-3 border-b border-line bg-white/5 px-4 py-3">
       <span class="window-dots" aria-hidden="true"><i /><i /><i /></span>
       <span class="truncate font-mono text-[11px] tracking-wide text-muted">vijaya@workspace: ~</span>
       <span class="ml-auto hidden font-mono text-[10px] tracking-[0.12em] text-faint uppercase sm:inline">whoami</span>
@@ -140,7 +140,7 @@ const quickCommands = terminalIntro
         </div>
       </div>
 
-      <form class="mt-4 flex items-center gap-2 rounded-xl border border-line bg-surface/60 px-3 transition-colors focus-within:border-accent/70 focus-within:ring-2 focus-within:ring-accent/30" @submit.prevent="run(input)">
+      <form class="mt-4 flex items-center gap-2 rounded-xl border border-line bg-white/5 px-3 transition-colors focus-within:border-accent/70 focus-within:ring-2 focus-within:ring-accent/30" @submit.prevent="run(input)">
         <label for="terminal-input" class="font-mono text-sm font-semibold text-accent">
           <span aria-hidden="true">$</span>
           <span class="sr-only">Terminal command</span>
@@ -173,7 +173,7 @@ const quickCommands = terminalIntro
           v-for="entry in quickCommands"
           :key="entry.command"
           type="button"
-          class="inline-flex min-h-11 items-center rounded-full border border-line bg-bg-2/40 px-3.5 font-mono text-[11px] text-muted transition-colors hover:border-accent-2 hover:bg-accent/10 hover:text-ink"
+          class="inline-flex min-h-11 items-center rounded-full border border-line bg-white/5 px-3.5 font-mono text-[11px] text-muted transition-colors hover:border-accent-2 hover:bg-accent/10 hover:text-ink"
           @click="run(entry.command)"
         >
           {{ entry.command }}
@@ -186,3 +186,17 @@ const quickCommands = terminalIntro
     </div>
   </div>
 </template>
+
+<style scoped>
+.terminal-panel {
+  --color-ink: #f3ede2;
+  --color-ink-soft: #ded5c6;
+  --color-muted: #cfc4b3;
+  --color-faint: #b3a792;
+  --color-accent: #e0a170;
+  --color-accent-2: #a9b9a2;
+  --color-good: #a9b9a2;
+  --color-warn: #c28a52;
+  --color-line: rgba(236, 224, 204, 0.2);
+}
+</style>

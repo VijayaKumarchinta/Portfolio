@@ -166,6 +166,60 @@
     z-index: 10;
   }
 
+  /* Slightly darker muted text on the light porcelain surfaces and footer. */
+  .app-shell > main {
+    --color-muted: #665d52;
+  }
+
+  .site-footer {
+    --color-muted: #665d52;
+    --color-faint: #5c5348;
+  }
+
+  /*
+   * Desktop reading scrim: the fixed dark scrim sits behind the content column
+   * on screens >= 1024px while the 3D journey is active. Use light foreground
+   * tokens there, and restore the porcelain palette inside light cards.
+   */
+  @media (min-width: 1024px) {
+    html:not(.jay-skipped) .app-shell > main,
+    html:not(.jay-skipped) .app-shell > footer {
+      --color-ink: #f3ede2;
+      --color-ink-soft: #ded5c6;
+      --color-muted: #cfc4b3;
+      --color-faint: #b3a792;
+      --color-accent: #e0a170;
+      --color-accent-2: #a9b9a2;
+      --color-line: rgba(236, 224, 204, 0.22);
+      --color-line-2: rgba(236, 224, 204, 0.13);
+    }
+
+    html:not(.jay-skipped) .app-shell > main .card {
+      --color-ink: #2a2520;
+      --color-ink-soft: #524a42;
+      --color-muted: #665d52;
+      --color-faint: #9a8e7b;
+      --color-accent: #a96a3f;
+      --color-accent-2: #6f7d6c;
+      --color-line: rgba(42, 37, 32, 0.18);
+      --color-line-2: rgba(42, 37, 32, 0.1);
+    }
+
+    html:not(.jay-skipped) .app-shell > main .btn-ghost,
+    html:not(.jay-skipped) .app-shell > main .icon-link {
+      --color-ink: #2a2520;
+      --color-muted: #524a42;
+      --color-accent: #a96a3f;
+      --color-line: rgba(42, 37, 32, 0.22);
+    }
+
+    html:not(.jay-skipped) .app-shell > main .chapter-badge {
+      border-color: rgba(224, 161, 112, 0.42);
+      background: rgba(169, 106, 63, 0.2);
+      color: #f2c9a4;
+    }
+  }
+
   .eyebrow {
     @apply flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10.5px] font-medium tracking-[0.16em] text-accent-2 uppercase;
   }
@@ -196,14 +250,14 @@
 
   .btn-primary {
     @apply text-[#f4ecdc] hover:-translate-y-0.5;
-    background: var(--color-accent);
+    background: #8a522d;
     box-shadow:
       0 12px 26px -18px rgba(60, 48, 36, 0.3),
       inset 0 1px 0 rgba(255, 255, 255, 0.32);
   }
 
   .btn-primary:hover {
-    background: #b67646;
+    background: #7a4726;
   }
 
   .btn-ghost {

@@ -183,6 +183,7 @@ function selectExhibit(exhibit: JayExhibit) {
 function releaseExhibit() {
   exhibitSelected.value = false
   setTarget(createInitialTarget())
+  active.value = false
 }
 
 /**
