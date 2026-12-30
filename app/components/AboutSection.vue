@@ -8,7 +8,7 @@ import { about } from '~/data/portfolio'
       <div>
         <SectionHeading
           path="~/vijaya/about"
-          chapter="Ch 02 · About Me"
+          chapter="Ch 02 · Personal"
           label="PROFILE"
           title="About."
           heading-id="about-title"

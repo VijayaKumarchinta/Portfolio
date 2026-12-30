@@ -72,10 +72,10 @@ const resumeHref = computed(() => `${config.app.baseURL}${site.resumeFile}`)
 
         <a
           href="#about"
-          class="group mt-9 inline-flex min-h-11 items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] text-faint uppercase transition-colors hover:text-accent"
+          class="group mt-9 inline-flex min-h-11 items-center gap-2 font-mono text-[10.5px] tracking-[0.14em] text-muted uppercase transition-colors hover:text-accent"
           data-hero
         >
-          <span class="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface/50 text-accent transition-colors group-hover:border-accent">
+          <span class="grid h-8 w-8 place-items-center rounded-full border border-line bg-bg-2/15 text-accent transition-colors group-hover:border-accent">
             <AppIcon name="arrow-down" :size="14" />
           </span>
           Scroll to explore — Jay walks with you

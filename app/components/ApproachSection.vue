@@ -6,7 +6,7 @@ import { principles } from '~/data/portfolio'
   <section id="approach" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="approach-title">
     <SectionHeading
       path="~/vijaya/approach"
-      chapter="Ch 04 · Technical Skills"
+      chapter="Ch 05 · Engineering"
       label="HOW_I_WORK"
       title="Engineering"
       highlight="Approach."

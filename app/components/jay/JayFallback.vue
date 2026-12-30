@@ -142,9 +142,9 @@ onBeforeUnmount(() => {
 
 @media (max-width: 1023.98px) {
   .jay-fallback {
-    right: 20vw;
-    bottom: calc(26px + env(safe-area-inset-bottom, 0px));
-    width: clamp(96px, 25vw, 124px);
+    right: 24vw;
+    bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+    width: clamp(102px, 26vw, 132px);
   }
 }
 </style>

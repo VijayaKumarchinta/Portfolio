@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useJayJourney } from '~/composables/useJayJourney'
-import { exhibitContent } from '~/data/jayStory'
 
 /**
  * Narration panel. Jay is the visual narrator for Vijayakumar, so this panel
@@ -24,34 +23,14 @@ let frame = 0
 let observer: ResizeObserver | null = null
 
 const totalLabel = computed(() => String(totalChapters).padStart(2, '0'))
-const visible = computed(() => !skipped.value && anchor.value.ready)
+const item = computed(() => ({
+  key: `chapter:${activeChapter.value.id}`,
+  heading: activeChapter.value.heading,
+  text: activeChapter.value.dialogue,
+  meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
+}))
 
-const item = computed(() => {
-  const selection = exhibitSelection.value
-  if (!selection) {
-    return {
-      key: `chapter:${activeChapter.value.id}`,
-      heading: activeChapter.value.heading,
-      text: activeChapter.value.dialogue,
-      meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
-    }
-  }
-  const exhibit = exhibitContent[selection.id]
-  if (exhibit) {
-    return {
-      key: `exhibit:${selection.id}`,
-      heading: exhibit.heading,
-      text: exhibit.text,
-      meta: `Exhibit · ${selection.id}`,
-    }
-  }
-  return {
-    key: `chapter:${activeChapter.value.id}`,
-    heading: activeChapter.value.heading,
-    text: activeChapter.value.dialogue,
-    meta: `Ch ${activeChapter.value.number} / ${totalLabel.value} · ${activeChapter.value.identifier}`,
-  }
-})
+const visible = computed(() => !skipped.value && anchor.value.ready && !exhibitSelection.value)
 
 const bubbleStyle = computed(() => ({
   transform: `translate3d(${pos.value.left}px, ${pos.value.top}px, 0)`,
@@ -79,31 +58,31 @@ function place() {
   let tail = 50
 
   if (w >= 1024) {
-    // Desktop: panel floats in the right-hand stage, above Jay's head.
-    const stage = Math.min(450, Math.max(300, w * 0.31))
-    const minLeft = w - stage + 10
-    const maxLeft = w - bw - 14
+    // Desktop: panel floats in the right-hand architectural stage, cleanly above Jay's head.
+    const stage = Math.min(540, Math.max(360, w * 0.37))
+    const minLeft = w - stage + 12
+    const maxLeft = w - bw - 16
     left = a.x - bw * 0.5
     left = minLeft <= maxLeft ? clamp(left, minLeft, maxLeft) : clamp(left, 14, Math.max(14, w - bw - 14))
     const minTop = 84
-    const maxTop = Math.max(minTop, h - bh - 16)
-    top = a.y - bh - 16
+    const maxTop = Math.max(minTop, h - bh - 92)
+    top = a.y - bh - 18
     if (top < minTop) {
-      top = Math.min(maxTop, a.y + 26)
+      top = Math.min(maxTop, a.y + 30)
       side = 'top'
     }
     top = clamp(top, minTop, maxTop)
     tail = clamp(a.x - left, 28, Math.max(28, bw - 28))
   } else {
-    // Tablet / phone: panel sits beside Jay inside the bottom 3D strip.
-    const band = w < 640 ? 224 : 232
+    // Tablet / phone: compact panel sits cleanly to Jay's left without touching his helmet.
+    const band = w < 640 ? 232 : 244
     const bandTop = h - band
-    left = a.x - bw - 28
-    left = clamp(left, 12, Math.max(12, w - bw - 12))
-    top = a.y + 20 - bh
-    top = clamp(top, bandTop + 10, Math.max(bandTop + 10, h - bh - 62))
+    const maxBubbleLeft = w < 640 ? w - bw - 148 : w - bw - 190
+    left = clamp(Math.min(a.x - bw - 34, maxBubbleLeft), 12, Math.max(12, w - bw - 12))
+    top = bandTop + 14
+    top = clamp(top, bandTop + 10, Math.max(bandTop + 10, h - bh - 68))
     side = 'right'
-    tail = clamp(a.y - top, 28, Math.max(28, bh - 28))
+    tail = clamp(a.y - top, 24, Math.max(24, bh - 24))
   }
 
   const next = {
@@ -429,8 +408,8 @@ onBeforeUnmount(() => {
   .jay-dialogue {
     display: flex;
     flex-direction: column;
-    width: clamp(190px, calc(100vw - 126px), 320px);
-    max-height: calc(var(--jay-band, 224px) - 84px);
+    width: clamp(174px, calc(100vw - 166px), 300px);
+    max-height: calc(var(--jay-band, 232px) - 82px);
     padding: 8px 10px 9px;
   }
 

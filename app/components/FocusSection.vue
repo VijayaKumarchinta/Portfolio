@@ -6,7 +6,7 @@ import { focusAreas } from '~/data/portfolio'
   <section id="focus" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="focus-title">
     <SectionHeading
       path="~/vijaya/focus"
-      chapter="Ch 02 · About Me"
+      chapter="Ch 02 · Personal"
       label="WHAT_I_FOCUS_ON"
       title="Technical"
       highlight="Focus."

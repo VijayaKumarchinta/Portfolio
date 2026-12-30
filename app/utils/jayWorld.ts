@@ -1,15 +1,30 @@
 import * as THREE from 'three'
-import { jayChapters } from '~/data/jayStory'
+import {
+  ARCH_CONSTANTS,
+  ARCH_DOORWAYS,
+  ARCH_EXHIBITS,
+  ARCH_ROOMS,
+  ARCH_WAYPOINTS,
+  getRoomById,
+  type ArchAxis,
+  type ArchDoorwayDef,
+  type ArchExhibitDef,
+  type ArchRoomDef,
+  type ArchWallSide,
+  type ArchWindowSpec,
+} from '~/data/jayArchitecture'
 import type { JayStationKind } from '~/data/jayStory'
 
 /**
- * Builds the persistent 3D journey environment around Jay.
+ * Portfolio V9 — Open-Plan Architectural 3D Building.
  *
- * One world holds the floor, perspective grid, the walking path, six chapter
- * stations, background server silhouettes, data-flow packets, a small particle
- * field, and restrained lighting in warm basalt, copper, and verdigris tones. Each chapter has its own landmark
- * and holographic panel so the journey reads as one continuous space.
+ * Replaces the previous station/S-curve/server-silhouette world with a single
+ * connected building built directly from ARCH_ROOMS, ARCH_DOORWAYS, and
+ * ARCH_EXHIBITS. Every doorway is a genuine cutout opening in real wall
+ * geometry with jambs, header trim, and inlaid floor thresholds so visitors see
+ * straight through into adjacent rooms.
  */
+
 export interface JayWorldStation {
   x: number
   z: number
@@ -27,614 +42,1028 @@ export interface JayWorldOptions {
   stations: JayWorldStation[]
   panels: JayWorldPanel[]
   lowDetail: boolean
-  /** Slice metadata used to place room markers and exhibit stands in the world. */
   slice?: {
     rooms: Array<{ id: string; name: string; chapterId?: string }>
     exhibits: Array<{ id: string; roomId: string; x: number; z: number; label: string; chapterId?: string }>
   }
 }
 
+export interface RoomMarkerHandle {
+  doorId: string
+  toRoomId: string
+  group: THREE.Group
+  ring: THREE.Mesh
+  ringMat: THREE.MeshBasicMaterial
+}
+
+export interface ExhibitStandHandle {
+  exhibitId: string
+  group: THREE.Group
+  base: THREE.Mesh
+  screen: THREE.Mesh
+  ringMat: THREE.MeshBasicMaterial
+  label: string
+}
+
 export interface JayWorld {
   group: THREE.Group
+  roomMarkers: RoomMarkerHandle[]
+  exhibitStands: ExhibitStandHandle[]
   update(dt: number, elapsed: number, activeChapter: number): void
   setActiveChapter(index: number): void
-  roomMarkers: Array<{ group: THREE.Group; ring: THREE.Mesh; ringMat: THREE.MeshBasicMaterial }>
-  exhibitStands: Array<{ group: THREE.Group; base: THREE.Mesh; screen: THREE.Mesh; label: string }>
   dispose(): void
 }
 
-interface StationHandle {
-  ringOuter: THREE.MeshBasicMaterial
-  ringInner: THREE.MeshBasicMaterial
-  gate: THREE.MeshBasicMaterial
-  beam: THREE.MeshBasicMaterial
-  icon: THREE.Object3D
-  ringMesh: THREE.Mesh
-  gateMesh: THREE.Mesh
+interface WallOpening {
+  center: number
+  width: number
+  height: number
+  bottomY: number
+  kind: 'door' | 'window'
+  mullions?: number
+  accentHex?: string
 }
 
-interface Packet {
-  mesh: THREE.Mesh
-  offset: number
-  speed: number
+interface SignSpec {
+  eyebrow: string
+  title: string
+  lines: string[]
+  tags?: string[]
+  accent: string
+  dark?: boolean
+  width?: number
+  height?: number
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const value = hex.replace('#', '')
-  const full = value.length === 3 ? value.split('').map((c) => c + c).join('') : value
-  const int = Number.parseInt(full, 16)
-  const r = (int >> 16) & 255
-  const g = (int >> 8) & 255
-  const b = int & 255
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
-}
-
-function wrapTitle(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const words = text.split(' ')
-  const lines: string[] = []
-  let line = ''
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word
-    if (ctx.measureText(candidate).width > maxWidth && line) {
-      lines.push(line)
-      line = word
-    } else {
-      line = candidate
-    }
-  }
-  if (line) lines.push(line)
-  return lines.slice(0, 2)
-}
-
-function makePanelTexture(panel: JayWorldPanel, seed: number): THREE.CanvasTexture {
+function makeBoardTexture(spec: SignSpec): THREE.CanvasTexture {
+  const width = spec.width ?? 512
+  const height = spec.height ?? 320
   const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 320
+  canvas.width = width
+  canvas.height = height
   const ctx = canvas.getContext('2d')
   if (!ctx) return new THREE.CanvasTexture(canvas)
 
-  // Panel body
-  ctx.clearRect(0, 0, 512, 320)
-  ctx.fillStyle = 'rgba(22, 18, 14, 0.92)'
-  ctx.fillRect(0, 0, 512, 320)
+  const dark = spec.dark === true
+  ctx.fillStyle = dark ? '#201c18' : '#f4eee2'
+  ctx.fillRect(0, 0, width, height)
 
-  // Blueprint micro-grid
-  ctx.strokeStyle = 'rgba(236, 224, 204, 0.07)'
+  // Subtle architectural grid
+  ctx.strokeStyle = dark ? 'rgba(235, 224, 206, 0.08)' : 'rgba(42, 37, 32, 0.06)'
   ctx.lineWidth = 1
-  for (let x = 32; x < 512; x += 32) {
+  for (let x = 32; x < width; x += 32) {
     ctx.beginPath()
     ctx.moveTo(x, 0)
-    ctx.lineTo(x, 320)
+    ctx.lineTo(x, height)
     ctx.stroke()
   }
-  for (let y = 32; y < 320; y += 32) {
+  for (let y = 32; y < height; y += 32) {
     ctx.beginPath()
     ctx.moveTo(0, y)
-    ctx.lineTo(512, y)
+    ctx.lineTo(width, y)
     ctx.stroke()
   }
 
-  // Border and corner ticks
-  ctx.strokeStyle = hexToRgba(panel.accent, 0.85)
-  ctx.lineWidth = 3
-  ctx.strokeRect(5, 5, 502, 310)
-  ctx.fillStyle = panel.accent
-  ctx.fillRect(5, 5, 34, 5)
-  ctx.fillRect(5, 5, 5, 34)
-  ctx.fillRect(473, 310, 34, 5)
-  ctx.fillRect(502, 281, 5, 34)
+  // Border & top accent bar
+  ctx.fillStyle = spec.accent
+  ctx.fillRect(0, 0, width, 8)
+  ctx.strokeStyle = dark ? 'rgba(235, 224, 206, 0.22)' : 'rgba(42, 37, 32, 0.16)'
+  ctx.lineWidth = 2
+  ctx.strokeRect(1, 1, width - 2, height - 2)
 
-  // Header
-  ctx.fillStyle = panel.accent
-  ctx.font = '600 22px "JetBrains Mono", Consolas, monospace'
-  ctx.fillText(`CHAPTER ${panel.number}`, 34, 55)
-  ctx.fillStyle = 'rgba(244, 236, 222, 0.94)'
-  ctx.font = '600 36px "Fraunces", Georgia, serif'
-  const lines = wrapTitle(ctx, panel.title, 440)
-  lines.forEach((line, i) => ctx.fillText(line, 34, 104 + i * 42))
+  // Eyebrow
+  ctx.fillStyle = spec.accent
+  ctx.font = '600 18px "JetBrains Mono", Consolas, monospace'
+  ctx.fillText(spec.eyebrow.toUpperCase(), 28, 44)
 
-  // Tags
-  let tagX = 34
-  const tagY = lines.length > 1 ? 184 : 142
-  ctx.font = '500 16px "JetBrains Mono", Consolas, monospace'
-  for (const tag of panel.tags) {
-    const width = ctx.measureText(tag).width + 22
-    if (tagX + width > 478) break
-    ctx.fillStyle = hexToRgba(panel.accent, 0.14)
-    ctx.fillRect(tagX, tagY, width, 28)
-    ctx.strokeStyle = hexToRgba(panel.accent, 0.45)
-    ctx.lineWidth = 1
-    ctx.strokeRect(tagX + 0.5, tagY + 0.5, width - 1, 27)
-    ctx.fillStyle = 'rgba(236, 226, 210, 0.9)'
-    ctx.fillText(tag, tagX + 11, tagY + 19)
-    tagX += width + 8
-  }
+  // Title
+  ctx.fillStyle = dark ? '#f3ede2' : '#2a2520'
+  ctx.font = '600 32px "Fraunces", Georgia, serif'
+  ctx.fillText(spec.title, 28, 86, width - 56)
 
-  // Schematic chart
-  const chartTop = 236
-  const chartBottom = 292
-  ctx.strokeStyle = 'rgba(236, 224, 204, 0.14)'
-  ctx.lineWidth = 1
-  for (let i = 0; i <= 3; i++) {
-    const y = chartTop + ((chartBottom - chartTop) / 3) * i
-    ctx.beginPath()
-    ctx.moveTo(34, y)
-    ctx.lineTo(478, y)
-    ctx.stroke()
+  // Body lines
+  ctx.fillStyle = dark ? '#d5cbb9' : '#524a42'
+  ctx.font = '500 18px "Manrope", "Segoe UI", sans-serif'
+  spec.lines.forEach((line, i) => {
+    ctx.fillText(line, 28, 128 + i * 30, width - 56)
+  })
+
+  // Accent diagram bar (schematic, calm)
+  if (spec.tags && spec.tags.length > 0) {
+    let tx = 28
+    const ty = height - 62
+    ctx.font = '500 15px "JetBrains Mono", Consolas, monospace'
+    for (const tag of spec.tags) {
+      const tw = ctx.measureText(tag).width + 20
+      if (tx + tw > width - 24) break
+      ctx.fillStyle = dark ? 'rgba(233, 226, 212, 0.08)' : 'rgba(42, 37, 32, 0.06)'
+      ctx.fillRect(tx, ty, tw, 30)
+      ctx.strokeStyle = spec.accent
+      ctx.lineWidth = 1.2
+      ctx.strokeRect(tx, ty, tw, 30)
+      ctx.fillStyle = dark ? '#ece3d3' : '#2a2520'
+      ctx.fillText(tag, tx + 10, ty + 20)
+      tx += tw + 8
+    }
   }
-  ctx.strokeStyle = panel.accent
-  ctx.lineWidth = 2.5
-  ctx.beginPath()
-  for (let i = 0; i <= 10; i++) {
-    const x = 40 + (i / 10) * 430
-    const wave = Math.sin(i * 0.9 + seed) * 0.5 + Math.sin(i * 2.1 + seed * 0.7) * 0.25
-    const y = chartBottom - (chartBottom - chartTop) * (0.42 + wave * 0.32)
-    if (i === 0) ctx.moveTo(x, y)
-    else ctx.lineTo(x, y)
-  }
-  ctx.stroke()
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 2
+  texture.anisotropy = 4
   texture.needsUpdate = true
   return texture
 }
 
-function createIcon(kind: JayStationKind, color: number): THREE.Object3D {
-  const group = new THREE.Group()
-  const glow = new THREE.MeshStandardMaterial({
-    color,
-    emissive: color,
-    emissiveIntensity: 1.5,
-    metalness: 0.3,
-    roughness: 0.35,
-  })
-  const glass = new THREE.MeshBasicMaterial({
-    color,
-    transparent: true,
-    opacity: 0.35,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  })
+function makeRoomPlaqueTexture(text: string, accent: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 72
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
 
-  switch (kind) {
-    case 'beacon': {
-      group.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), glow))
-      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.015, 6, 40), glass)
-      halo.rotation.x = Math.PI / 2
-      group.add(halo)
-      break
-    }
-    case 'stack': {
-      for (let i = 0; i < 3; i++) {
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.07, 0.38), glow)
-        slab.position.y = (i - 1) * 0.19
-        slab.rotation.y = (i - 1) * 0.28
-        group.add(slab)
-      }
-      break
-    }
-    case 'panels': {
-      const left = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.56), glass)
-      left.position.set(-0.26, 0, 0)
-      left.rotation.y = 0.42
-      group.add(left)
-      const right = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.56), glass)
-      right.position.set(0.26, 0, 0)
-      right.rotation.y = -0.42
-      group.add(right)
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), glow)
-      group.add(core)
-      break
-    }
-    case 'network': {
-      group.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), glow))
-      for (let i = 0; i < 4; i++) {
-        const angle = (i / 4) * Math.PI * 2
-        const node = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), glow)
-        node.position.set(Math.cos(angle) * 0.5, Math.sin(angle * 1.3) * 0.22, Math.sin(angle) * 0.34)
-        group.add(node)
-      }
-      break
-    }
-    case 'archive': {
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.12, 16), glass)
-      base.position.y = -0.28
-      group.add(base)
-      const tabletA = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.42, 0.06), glow)
-      tabletA.position.set(-0.13, 0.02, 0)
-      tabletA.rotation.z = 0.12
-      group.add(tabletA)
-      const tabletB = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.06), glass)
-      tabletB.position.set(0.16, -0.03, 0)
-      tabletB.rotation.z = -0.18
-      group.add(tabletB)
-      break
-    }
-    default: {
-      group.add(new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.055, 8, 32), glow))
-      const core = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), glass)
-      group.add(core)
-      break
+  ctx.fillStyle = '#2a2520'
+  ctx.fillRect(0, 0, 256, 72)
+  ctx.fillStyle = accent
+  ctx.fillRect(0, 0, 10, 72)
+  ctx.fillStyle = '#f2ebdc'
+  ctx.font = '600 20px "JetBrains Mono", Consolas, monospace'
+  ctx.fillText(text, 24, 44, 216)
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.needsUpdate = true
+  return texture
+}
+
+function makeFloorTileTexture(baseHex: number, groutHex: number, scale = 4): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return new THREE.CanvasTexture(canvas)
+
+  const base = new THREE.Color(baseHex)
+  const grout = new THREE.Color(groutHex)
+  ctx.fillStyle = `#${base.getHexString()}`
+  ctx.fillRect(0, 0, 256, 256)
+
+  // Subtle architectural stone variation per tile
+  const step = 128
+  for (let gx = 0; gx < 2; gx++) {
+    for (let gy = 0; gy < 2; gy++) {
+      const shade = ((gx + gy * 2) % 3 - 1) * 0.02
+      const c = base.clone().offsetHSL(0, 0, shade)
+      ctx.fillStyle = `#${c.getHexString()}`
+      ctx.fillRect(gx * step + 2, gy * step + 2, step - 4, step - 4)
     }
   }
 
-  return group
+  ctx.strokeStyle = `#${grout.getHexString()}`
+  ctx.globalAlpha = 0.28
+  ctx.lineWidth = 2
+  for (let i = 0; i <= 256; i += step) {
+    ctx.beginPath()
+    ctx.moveTo(i, 0)
+    ctx.lineTo(i, 256)
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(0, i)
+    ctx.lineTo(256, i)
+    ctx.stroke()
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.wrapS = THREE.RepeatWrapping
+  texture.wrapT = THREE.RepeatWrapping
+  texture.repeat.set(scale, scale)
+  texture.needsUpdate = true
+  return texture
 }
 
 export function createJayWorld(options: JayWorldOptions): JayWorld {
-  const { stations, panels, lowDetail } = options
+  const { lowDetail } = options
+  const castShadows = !lowDetail
   const group = new THREE.Group()
-  group.name = 'JayJourneyWorld'
+  group.name = 'PortfolioArchitecturalBuilding'
+
   const disposables: Array<{ dispose: () => void }> = []
   const textures: THREE.Texture[] = []
+  const roomLights: Array<{ light: THREE.PointLight; baseIntensity: number; chapterIndex: number }> = []
+  const roomMarkers: RoomMarkerHandle[] = []
+  const exhibitStands: ExhibitStandHandle[] = []
 
   function track<T extends { dispose: () => void }>(item: T): T {
     disposables.push(item)
     return item
   }
 
-  // -------------------------------------------------------------------------
-  // Floor, perspective grid, and the glowing journey path
-  // -------------------------------------------------------------------------
-  const floorGeo = track(new THREE.PlaneGeometry(260, 150))
-  const floorMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x15120f, metalness: 0.35, roughness: 0.82 }),
-  )
-  const floor = new THREE.Mesh(floorGeo, floorMat)
-  floor.rotation.x = -Math.PI / 2
-  floor.position.set(0, 0, -22)
-  group.add(floor)
+  function trackTex<T extends THREE.Texture>(tex: T): T {
+    textures.push(tex)
+    return tex
+  }
 
-  const grid = new THREE.GridHelper(260, lowDetail ? 52 : 104, 0x5c4a39, 0x2a231c)
-  const gridMaterial = grid.material as THREE.LineBasicMaterial
-  gridMaterial.transparent = true
-  gridMaterial.opacity = lowDetail ? 0.4 : 0.5
-  gridMaterial.depthWrite = false
-  grid.position.set(0, 0.012, -22)
-  group.add(grid)
-  track(grid.geometry)
-  track(gridMaterial)
+  function boxMesh(
+    w: number,
+    h: number,
+    d: number,
+    material: THREE.Material,
+    x: number,
+    y: number,
+    z: number,
+    shadows = castShadows,
+  ): THREE.Mesh {
+    const mesh = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, d)), material)
+    mesh.position.set(x, y, z)
+    mesh.castShadow = shadows
+    mesh.receiveShadow = shadows
+    return mesh
+  }
 
-  const curvePoints = stations.map((station) => new THREE.Vector3(station.x, 0.1, station.z))
-  const curve = new THREE.CatmullRomCurve3(curvePoints, false, 'catmullrom', 0.4)
-  const pathGeo = track(new THREE.TubeGeometry(curve, lowDetail ? 70 : 140, 0.04, 6, false))
-  const pathMat = track(
-    new THREE.MeshBasicMaterial({
-      color: 0xd79262,
+  // -------------------------------------------------------------------------
+  // Shared Porcelain & Mineral architectural materials
+  // -------------------------------------------------------------------------
+  const matWall = track(new THREE.MeshStandardMaterial({ color: 0xebe4d6, roughness: 0.9, metalness: 0.02 }))
+  const matWallInner = track(new THREE.MeshStandardMaterial({ color: 0xf0e9dc, roughness: 0.88, metalness: 0.02 }))
+  const matTrim = track(new THREE.MeshStandardMaterial({ color: 0xcbc0aa, roughness: 0.78, metalness: 0.06 }))
+  const matWood = track(new THREE.MeshStandardMaterial({ color: 0x7a5b3e, roughness: 0.68, metalness: 0.06 }))
+  const matWoodDark = track(new THREE.MeshStandardMaterial({ color: 0x523c28, roughness: 0.72, metalness: 0.08 }))
+  const matSteel = track(new THREE.MeshStandardMaterial({ color: 0x45413b, roughness: 0.42, metalness: 0.55 }))
+  const matMineral = track(new THREE.MeshStandardMaterial({ color: 0x6f7d6c, roughness: 0.75, metalness: 0.06 }))
+  const matTerracotta = track(new THREE.MeshStandardMaterial({ color: 0xa96a3f, roughness: 0.72, metalness: 0.06 }))
+  const matFoliage = track(new THREE.MeshStandardMaterial({ color: 0x6d7d63, roughness: 0.92, metalness: 0.0 }))
+  const matFoliageLight = track(new THREE.MeshStandardMaterial({ color: 0x86947a, roughness: 0.9, metalness: 0.0 }))
+  const matSite = track(new THREE.MeshStandardMaterial({ color: 0xd8ceba, roughness: 0.95, metalness: 0.0 }))
+  const matPlinth = track(new THREE.MeshStandardMaterial({ color: 0xbfb49f, roughness: 0.88, metalness: 0.02 }))
+  const matGlass = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xdbe6e4,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.28,
+      roughness: 0.12,
+      metalness: 0.05,
       depthWrite: false,
+      side: THREE.DoubleSide,
     }),
   )
-  group.add(new THREE.Mesh(pathGeo, pathMat))
+  const matWater = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x88a19d,
+      roughness: 0.18,
+      metalness: 0.28,
+      transparent: true,
+      opacity: 0.82,
+    }),
+  )
+  const matBrass = track(new THREE.MeshStandardMaterial({ color: 0xb68b52, roughness: 0.4, metalness: 0.65 }))
+  const matPaper = track(new THREE.MeshStandardMaterial({ color: 0xf4eee2, roughness: 0.9, metalness: 0.0 }))
+
+  // Exterior ground terrace extending smoothly into the warm fog
+  const ground = new THREE.Mesh(track(new THREE.PlaneGeometry(180, 140)), matSite)
+  ground.rotation.x = -Math.PI / 2
+  ground.position.set(10, -ARCH_CONSTANTS.floorThickness - 0.01, 0)
+  ground.receiveShadow = castShadows
+  group.add(ground)
 
   // -------------------------------------------------------------------------
-  // Chapter stations
+  // Real wall-with-openings builder (genuine 3D doorway & window cutouts!)
   // -------------------------------------------------------------------------
-  const handles: StationHandle[] = []
-  const platformGeo = track(new THREE.CylinderGeometry(2.0, 2.2, 0.09, lowDetail ? 26 : 44))
-  const platformMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x221d17, metalness: 0.8, roughness: 0.36 }),
-  )
-  const ringOuterGeo = track(new THREE.TorusGeometry(1.72, 0.04, 6, lowDetail ? 36 : 64))
-  const ringInnerGeo = track(new THREE.TorusGeometry(1.26, 0.02, 6, lowDetail ? 28 : 48))
-  const gateGeo = track(new THREE.TorusGeometry(2.0, 0.05, 8, lowDetail ? 36 : 64))
-  const pillarGeo = track(new THREE.BoxGeometry(0.14, 4.1, 0.14))
-  const stripGeo = track(new THREE.BoxGeometry(0.045, 3.4, 0.05))
-  const beamGeo = track(new THREE.CylinderGeometry(0.02, 0.07, 6.2, 6, 1, true))
-  const pillarMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x2a241d, metalness: 0.72, roughness: 0.42 }),
-  )
-  const panelGeo = track(new THREE.PlaneGeometry(1.92, 1.2))
+  function buildWallWithOpenings(
+    axis: ArchAxis,
+    wallCoord: number,
+    spanStart: number,
+    spanEnd: number,
+    wallHeight: number,
+    thickness: number,
+    material: THREE.Material,
+    openings: WallOpening[],
+  ): THREE.Group {
+    const wallGroup = new THREE.Group()
+    const sorted = [...openings]
+      .filter((op) => op.center + op.width * 0.5 > spanStart + 0.01 && op.center - op.width * 0.5 < spanEnd - 0.01)
+      .sort((a, b) => a.center - b.center)
 
-  stations.forEach((station, index) => {
-    const panel = panels[index]
-    const accentColor = new THREE.Color(panel?.accent ?? '#d79262')
-    const stationGroup = new THREE.Group()
-    stationGroup.position.set(station.x, 0, station.z)
-    group.add(stationGroup)
-
-    // Platform
-    const platform = new THREE.Mesh(platformGeo, platformMat)
-    platform.position.y = 0.045
-    stationGroup.add(platform)
-
-    // Rings
-    const ringOuterMat = track(
-      new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.28, depthWrite: false }),
-    )
-    const ringOuter = new THREE.Mesh(ringOuterGeo, ringOuterMat)
-    ringOuter.rotation.x = -Math.PI / 2
-    ringOuter.position.y = 0.1
-    stationGroup.add(ringOuter)
-
-    const ringInnerMat = track(
-      new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.18, depthWrite: false }),
-    )
-    const ringInner = new THREE.Mesh(ringInnerGeo, ringInnerMat)
-    ringInner.rotation.x = -Math.PI / 2
-    ringInner.position.y = 0.1
-    stationGroup.add(ringInner)
-
-    // Gateway arch behind the station
-    const gateMat = track(
-      new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.34, depthWrite: false }),
-    )
-    const gate = new THREE.Mesh(gateGeo, gateMat)
-    gate.position.set(0, 2.12, -2.05)
-    stationGroup.add(gate)
-
-    for (const side of [-1, 1]) {
-      const pillar = new THREE.Mesh(pillarGeo, pillarMat)
-      pillar.position.set(side * 2.0, 2.05, -2.05)
-      stationGroup.add(pillar)
-      const stripMat = track(
-        new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.6 }),
-      )
-      const strip = new THREE.Mesh(stripGeo, stripMat)
-      strip.position.set(side * 1.9, 2.05, -1.92)
-      stationGroup.add(strip)
+    const addSeg = (s0: number, s1: number, y0: number, y1: number) => {
+      const length = s1 - s0
+      const h = y1 - y0
+      if (length <= 0.02 || h <= 0.02) return
+      const midS = (s0 + s1) * 0.5
+      const midY = (y0 + y1) * 0.5
+      const mesh =
+        axis === 'x'
+          ? boxMesh(thickness, h, length, material, wallCoord, midY, midS)
+          : boxMesh(length, h, thickness, material, midS, midY, wallCoord)
+      wallGroup.add(mesh)
     }
 
-    // Floating chapter landmark
-    const icon = createIcon(panel?.kind ?? 'beacon', accentColor.getHex())
-    icon.position.set(0, 3.2, -1.75)
-    stationGroup.add(icon)
-    icon.traverse((child) => {
-      const mesh = child as THREE.Mesh
-      if (mesh.isMesh) {
-        track(mesh.geometry)
-        const material = mesh.material as THREE.Material
-        track(material)
-      }
-    })
+    let cursor = spanStart
+    for (const op of sorted) {
+      const oStart = Math.max(spanStart, op.center - op.width * 0.5)
+      const oEnd = Math.min(spanEnd, op.center + op.width * 0.5)
+      const oBottom = Math.max(0, op.bottomY)
+      const oTop = Math.min(wallHeight, op.bottomY + op.height)
 
-    // Vertical beacon beam
-    const beamMat = track(
-      new THREE.MeshBasicMaterial({
-        color: accentColor,
-        transparent: true,
-        opacity: 0.1,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+      // Solid pier before opening
+      addSeg(cursor, oStart, 0, wallHeight)
+      // Solid sill below opening (for windows)
+      if (oBottom > 0.02) addSeg(oStart, oEnd, 0, oBottom)
+      // Solid lintel header above opening
+      if (wallHeight - oTop > 0.02) addSeg(oStart, oEnd, oTop, wallHeight)
+
+      // Architectural frame trim
+      if (op.kind === 'door') {
+        const jambT = 0.09
+        const jambDepth = thickness + 0.09
+        if (axis === 'x') {
+          wallGroup.add(boxMesh(jambDepth, oTop, jambT, matWoodDark, wallCoord, oTop * 0.5, oStart + jambT * 0.5))
+          wallGroup.add(boxMesh(jambDepth, oTop, jambT, matWoodDark, wallCoord, oTop * 0.5, oEnd - jambT * 0.5))
+          wallGroup.add(boxMesh(jambDepth + 0.04, 0.12, op.width + 0.08, matWoodDark, wallCoord, oTop + 0.06, op.center))
+          // Subtle inlaid brass/stone threshold strip on the floor
+          wallGroup.add(boxMesh(thickness + 0.24, 0.018, op.width, matBrass, wallCoord, 0.009, op.center, false))
+        } else {
+          wallGroup.add(boxMesh(jambT, oTop, jambDepth, matWoodDark, oStart + jambT * 0.5, oTop * 0.5, wallCoord))
+          wallGroup.add(boxMesh(jambT, oTop, jambDepth, matWoodDark, oEnd - jambT * 0.5, oTop * 0.5, wallCoord))
+          wallGroup.add(boxMesh(op.width + 0.08, 0.12, jambDepth + 0.04, matWoodDark, op.center, oTop + 0.06, wallCoord))
+          wallGroup.add(boxMesh(op.width, 0.018, thickness + 0.24, matBrass, op.center, 0.009, wallCoord, false))
+        }
+      } else {
+        // Window frame, sill, mullions & subtle glass pane
+        const sillDepth = thickness + 0.14
+        const mullions = op.mullions ?? 1
+        if (axis === 'x') {
+          wallGroup.add(boxMesh(sillDepth, 0.08, op.width + 0.14, matTrim, wallCoord, oBottom + 0.02, op.center))
+          wallGroup.add(boxMesh(thickness + 0.05, 0.07, op.width + 0.06, matWoodDark, wallCoord, oTop - 0.02, op.center))
+          wallGroup.add(boxMesh(thickness + 0.04, op.height, 0.06, matWoodDark, wallCoord, oBottom + op.height * 0.5, oStart + 0.03))
+          wallGroup.add(boxMesh(thickness + 0.04, op.height, 0.06, matWoodDark, wallCoord, oBottom + op.height * 0.5, oEnd - 0.03))
+          for (let m = 1; m < mullions; m++) {
+            const pos = oStart + (op.width * m) / mullions
+            wallGroup.add(boxMesh(0.05, op.height, 0.045, matWoodDark, wallCoord, oBottom + op.height * 0.5, pos, false))
+          }
+          wallGroup.add(boxMesh(0.03, op.height - 0.08, op.width - 0.08, matGlass, wallCoord, oBottom + op.height * 0.5, op.center, false))
+        } else {
+          wallGroup.add(boxMesh(op.width + 0.14, 0.08, sillDepth, matTrim, op.center, oBottom + 0.02, wallCoord))
+          wallGroup.add(boxMesh(op.width + 0.06, 0.07, thickness + 0.05, matWoodDark, op.center, oTop - 0.02, wallCoord))
+          wallGroup.add(boxMesh(0.06, op.height, thickness + 0.04, matWoodDark, oStart + 0.03, oBottom + op.height * 0.5, wallCoord))
+          wallGroup.add(boxMesh(0.06, op.height, thickness + 0.04, matWoodDark, oEnd - 0.03, oBottom + op.height * 0.5, wallCoord))
+          for (let m = 1; m < mullions; m++) {
+            const pos = oStart + (op.width * m) / mullions
+            wallGroup.add(boxMesh(0.045, op.height, 0.05, matWoodDark, pos, oBottom + op.height * 0.5, wallCoord, false))
+          }
+          wallGroup.add(boxMesh(op.width - 0.08, op.height - 0.08, 0.03, matGlass, op.center, oBottom + op.height * 0.5, wallCoord, false))
+        }
+      }
+
+      cursor = oEnd
+    }
+
+    // Solid pier after last opening
+    addSeg(cursor, spanEnd, 0, wallHeight)
+
+    // Architectural top coping cap
+    const capH = 0.09
+    if (axis === 'x') {
+      wallGroup.add(boxMesh(thickness + 0.08, capH, spanEnd - spanStart, matTrim, wallCoord, wallHeight + capH * 0.5, (spanStart + spanEnd) * 0.5))
+    } else {
+      wallGroup.add(boxMesh(spanEnd - spanStart, capH, thickness + 0.08, matTrim, (spanStart + spanEnd) * 0.5, wallHeight + capH * 0.5, wallCoord))
+    }
+
+    return wallGroup
+  }
+
+  function wallOpeningsForWindowList(windows: ArchWindowSpec[], side: ArchWallSide): WallOpening[] {
+    return windows
+      .filter((w) => w.side === side)
+      .map((w) => ({
+        center: w.center,
+        width: w.width,
+        height: w.height,
+        bottomY: w.bottomY,
+        kind: 'window' as const,
+        mullions: w.mullions,
+      }))
+  }
+
+  // -------------------------------------------------------------------------
+  // Floor slabs, foundations, structural beams, and interior walls
+  // -------------------------------------------------------------------------
+  const builtSharedWalls = new Set<string>()
+
+  function buildWallSegmentDeduplicated(
+    room: ArchRoomDef,
+    side: ArchWallSide,
+    axis: ArchAxis,
+    wallCoord: number,
+    spanStart: number,
+    spanEnd: number,
+  ) {
+    const mode = room.wallModes[side] ?? 'full'
+    if (mode === 'open') return
+
+    // Gather all doorways that sit on this exact wall plane within [spanStart, spanEnd]
+    const doors = ARCH_DOORWAYS.filter(
+      (door) =>
+        door.wallAxis === axis &&
+        Math.abs(door.wallCoord - wallCoord) < 0.05 &&
+        door.center > spanStart &&
+        door.center < spanEnd,
+    )
+
+    // Shared interior walls are built ONCE spanning the full combined wall with all cutouts
+    if (doors.length > 0) {
+      const key = `${axis}:${wallCoord.toFixed(2)}`
+      if (builtSharedWalls.has(key)) return
+      builtSharedWalls.add(key)
+
+      let minSpan = spanStart
+      let maxSpan = spanEnd
+      for (const door of doors) {
+        const a = getRoomById(door.from)
+        const b = getRoomById(door.to)
+        if (a) {
+          minSpan = Math.min(minSpan, axis === 'x' ? a.bounds.minZ : a.bounds.minX)
+          maxSpan = Math.max(maxSpan, axis === 'x' ? a.bounds.maxZ : a.bounds.maxX)
+        }
+        if (b) {
+          minSpan = Math.min(minSpan, axis === 'x' ? b.bounds.minZ : b.bounds.minX)
+          maxSpan = Math.max(maxSpan, axis === 'x' ? b.bounds.maxZ : b.bounds.maxX)
+        }
+      }
+
+      const openings: WallOpening[] = doors.map((door) => ({
+        center: door.center,
+        width: door.width,
+        height: door.height,
+        bottomY: 0,
+        kind: 'door',
+        accentHex: ARCH_ROOMS.find((r) => r.chapterId === door.chapterId)?.accentHex,
+      }))
+
+      // Wait — check if an adjacent room sits along part of this wall with no overlap offset:
+      // we clamp shared wall to the exact rooms that touch it so doorways never float in space.
+      const touchingRooms = ARCH_ROOMS.filter((r) =>
+        axis === 'x'
+          ? Math.abs(r.bounds.minX - wallCoord) < 0.05 || Math.abs(r.bounds.maxX - wallCoord) < 0.05
+          : Math.abs(r.bounds.minZ - wallCoord) < 0.05 || Math.abs(r.bounds.maxZ - wallCoord) < 0.05,
+      )
+      minSpan = Math.min(...touchingRooms.map((r) => (axis === 'x' ? r.bounds.minZ : r.bounds.minX)))
+      maxSpan = Math.max(...touchingRooms.map((r) => (axis === 'x' ? r.bounds.maxZ : r.bounds.maxX)))
+
+      group.add(
+        buildWallWithOpenings(
+          axis,
+          wallCoord,
+          minSpan,
+          maxSpan,
+          ARCH_CONSTANTS.wallHeight,
+          ARCH_CONSTANTS.wallThickness,
+          matWallInner,
+          openings,
+        ),
+      )
+      return
+    }
+
+    // Check if another room already owns this exact edge with a door
+    const hasDoorOnPlane = ARCH_DOORWAYS.some(
+      (door) =>
+        door.wallAxis === axis &&
+        Math.abs(door.wallCoord - wallCoord) < 0.05 &&
+        ((axis === 'x' &&
+          Math.max(spanStart, door.center - door.width) < Math.min(spanEnd, door.center + door.width)) ||
+          (axis === 'z' &&
+            Math.max(spanStart, door.center - door.width) < Math.min(spanEnd, door.center + door.width))),
+    )
+    if (hasDoorOnPlane) return
+
+    const height =
+      mode === 'cutaway'
+        ? ARCH_CONSTANTS.cutawayHeight
+        : mode === 'parapet'
+          ? ARCH_CONSTANTS.parapetHeight
+          : mode === 'partial'
+            ? 2.25
+            : ARCH_CONSTANTS.wallHeight
+
+    const windowOpenings = mode === 'full' || mode === 'partial' ? wallOpeningsForWindowList(room.windows, side) : []
+    group.add(
+      buildWallWithOpenings(axis, wallCoord, spanStart, spanEnd, height, ARCH_CONSTANTS.wallThickness, matWall, windowOpenings),
+    )
+  }
+
+  for (const room of ARCH_ROOMS) {
+    const w = room.bounds.maxX - room.bounds.minX
+    const d = room.bounds.maxZ - room.bounds.minZ
+    const cx = (room.bounds.minX + room.bounds.maxX) * 0.5
+    const cz = (room.bounds.minZ + room.bounds.maxZ) * 0.5
+
+    // Floor slab with subtle architectural stone tile texture
+    const tileTex = trackTex(makeFloorTileTexture(room.floorColor, room.floorInlayColor, Math.max(2, Math.round(w / 2.2))))
+    const floorMat = track(
+      new THREE.MeshStandardMaterial({
+        map: tileTex,
+        roughness: 0.86,
+        metalness: 0.03,
       }),
     )
-    const beam = new THREE.Mesh(beamGeo, beamMat)
-    beam.position.set(0, 3.3, -2.05)
-    stationGroup.add(beam)
+    group.add(boxMesh(w, ARCH_CONSTANTS.floorThickness, d, floorMat, cx, -ARCH_CONSTANTS.floorThickness * 0.5, cz, false))
 
-    // Holographic chapter panel beside the path
-    if (panel) {
-      const texture = makePanelTexture(panel, index + 1)
-      textures.push(texture)
-      const panelMat = track(
-        new THREE.MeshBasicMaterial({
-          map: texture,
-          transparent: true,
-          opacity: 0.94,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-        }),
-      )
-      const panelMesh = new THREE.Mesh(panelGeo, panelMat)
-      const sideSign = index % 2 === 0 ? 1 : -1
-      panelMesh.position.set(sideSign * 3.4, 2.05, -2.7)
-      panelMesh.rotation.y = sideSign * -0.28
-      stationGroup.add(panelMesh)
-      if (!lowDetail) {
-        const second = new THREE.Mesh(panelGeo, panelMat)
-        second.position.set(sideSign * 3.9, 2.05, -3.6)
-        second.rotation.y = sideSign * -0.42
-        second.scale.setScalar(0.82)
-        stationGroup.add(second)
+    // Receive shadows on a thin top slab plane for crisp architectural shadows
+    const floorReceiver = new THREE.Mesh(track(new THREE.PlaneGeometry(w, d)), floorMat)
+    floorReceiver.rotation.x = -Math.PI / 2
+    floorReceiver.position.set(cx, 0.001, cz)
+    floorReceiver.receiveShadow = castShadows
+    group.add(floorReceiver)
+
+    // Subtle inlaid plinth step border under exterior rooms
+    const plinth = boxMesh(w + 0.36, 0.14, d + 0.36, matPlinth, cx, -ARCH_CONSTANTS.floorThickness + 0.06, cz, false)
+    group.add(plinth)
+
+    // Inlaid perimeter accent line on floor
+    const inset = 0.55
+    const accentMat = track(
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(room.accentHex),
+        roughness: 0.6,
+        metalness: 0.12,
+        transparent: true,
+        opacity: 0.32,
+      }),
+    )
+    group.add(boxMesh(w - inset * 2, 0.008, 0.06, accentMat, cx, 0.004, room.bounds.minZ + inset, false))
+    group.add(boxMesh(w - inset * 2, 0.008, 0.06, accentMat, cx, 0.004, room.bounds.maxZ - inset, false))
+
+    // Build all four walls with real cutouts
+    buildWallSegmentDeduplicated(room, 'north', 'z', room.bounds.minZ, room.bounds.minX, room.bounds.maxX)
+    buildWallSegmentDeduplicated(room, 'south', 'z', room.bounds.maxZ, room.bounds.minX, room.bounds.maxX)
+    buildWallSegmentDeduplicated(room, 'west', 'x', room.bounds.minX, room.bounds.minZ, room.bounds.maxZ)
+    buildWallSegmentDeduplicated(room, 'east', 'x', room.bounds.maxX, room.bounds.minZ, room.bounds.maxZ)
+
+    // Overhead structural timber/steel beams (never opaque roofs — preserves cutaway sightlines!)
+    if (room.hasBeams && !lowDetail) {
+      const beamCount = 3
+      for (let b = 0; b < beamCount; b++) {
+        const bx = room.bounds.minX + (w * (b + 1)) / (beamCount + 1)
+        group.add(boxMesh(0.14, 0.18, d - 0.3, matWood, bx, ARCH_CONSTANTS.wallHeight - 0.02, cz, castShadows))
       }
-      // Faint frame around the main panel
-      const frameMat = track(
-        new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.4, depthWrite: false }),
-      )
-      const frameGeo = track(new THREE.EdgesGeometry(panelGeo))
-      const frame = new THREE.LineSegments(frameGeo, frameMat)
-      frame.position.copy(panelMesh.position)
-      frame.rotation.copy(panelMesh.rotation)
-      frame.scale.setScalar(1.03)
-      stationGroup.add(frame)
     }
 
-    handles.push({
-      ringOuter: ringOuterMat,
-      ringInner: ringInnerMat,
-      gate: gateMat,
-      beam: beamMat,
-      icon,
-      ringMesh: ringOuter,
-      gateMesh: gate,
-    })
-  })
-
-  // -------------------------------------------------------------------------
-  // Room markers and exhibit stands from the slice metadata
-  // -------------------------------------------------------------------------
-  const roomMarkers: Array<{ group: THREE.Group; ring: THREE.Mesh; ringMat: THREE.MeshBasicMaterial }> = []
-  const exhibitStands: Array<{ group: THREE.Group; base: THREE.Mesh; screen: THREE.Mesh; label: string }> = []
-
-  if (options.slice) {
-    for (const room of options.slice.rooms) {
-      const chapterIndex = room.chapterId ? jayChapters.findIndex((item) => item.id === room.chapterId) : -1
-      const accent = new THREE.Color(jayChapters[Math.min(jayChapters.length - 1, Math.max(0, chapterIndex))]?.accent ?? '#d79262')
-      const ringMat = track(
-        new THREE.MeshBasicMaterial({
-          color: accent.getHex(),
-          transparent: true,
-          opacity: 0.18,
-          depthWrite: false,
-        }),
-      )
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.03, 6, lowDetail ? 32 : 48), ringMat)
-      ring.rotation.x = -Math.PI / 2
-      ring.position.y = 0.12
-      const group = new THREE.Group()
-      group.name = `room-marker-${room.id}`
-      group.add(ring)
-      group.position.set(0, 0, 0)
-      // Room marker placement is resolved by the scene per doorway/room context;
-      // here we keep a reusable marker and decide world placement in the scene builder.
-      roomMarkers.push({ group, ring, ringMat })
-    }
-
-    for (const exhibit of options.slice.exhibits) {
-      const chapterIndex = exhibit.chapterId ? jayChapters.findIndex((item) => item.id === exhibit.chapterId) : -1
-      const accent = new THREE.Color(jayChapters[Math.min(jayChapters.length - 1, Math.max(0, chapterIndex))]?.accent ?? '#c47c5a')
-      const baseMat = track(
-        new THREE.MeshStandardMaterial({
-          color: 0x2a241d,
-          metalness: 0.6,
-          roughness: 0.45,
-        }),
-      )
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.08, 16), baseMat)
-      base.position.y = 0.04
-      const screenMat = track(
-        new THREE.MeshBasicMaterial({
-          color: accent.getHex(),
-          transparent: true,
-          opacity: 0.0,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-        }),
-      )
-      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.4), screenMat)
-      screen.position.y = 0.45
-      const group = new THREE.Group()
-      group.name = `exhibit-stand-${exhibit.id}`
-      group.add(base)
-      group.add(screen)
-      exhibitStands.push({ group, base, screen, label: exhibit.label })
-    }
+    // Room-local architectural fill light (subtle warm/cool zone contrast)
+    const pt = new THREE.PointLight(room.lightColor, room.lightIntensity, 16, 1.8)
+    pt.position.set(cx, 3.1, cz)
+    group.add(pt)
+    roomLights.push({ light: pt, baseIntensity: room.lightIntensity, chapterIndex: room.chapterIndex })
   }
 
   // -------------------------------------------------------------------------
-  // Background server silhouettes and technical pylons
+  // Floor inlaid guiding runner along the real doorway path (subtle brass strip)
   // -------------------------------------------------------------------------
-  const rackCount = lowDetail ? 7 : 15
-  const rackGeo = track(new THREE.BoxGeometry(1.5, 1, 1.1))
-  const rackMat = track(
-    new THREE.MeshStandardMaterial({ color: 0x1c1814, metalness: 0.5, roughness: 0.7 }),
-  )
-  const dotGeo = track(new THREE.BoxGeometry(0.09, 0.09, 0.04))
-  const dotMats = [
-    track(new THREE.MeshBasicMaterial({ color: 0x86b0a8, transparent: true, opacity: 0.8 })),
-    track(new THREE.MeshBasicMaterial({ color: 0xd79262, transparent: true, opacity: 0.75 })),
-  ]
-  for (let i = 0; i < rackCount; i++) {
-    const x = -26 + i * (52 / rackCount)
-    const height = 3.2 + ((i * 7) % 5) * 0.7
-    const rack = new THREE.Mesh(rackGeo, rackMat)
-    rack.scale.set(0.85, height, 0.9)
-    rack.position.set(x, height / 2, -10.5 - (i % 3) * 1.4)
-    group.add(rack)
-    const topY = height - 0.55
-    for (let d = 0; d < 2; d++) {
-      const dot = new THREE.Mesh(dotGeo, dotMats[(i + d) % 2])
-      dot.position.set(x - 0.28 + d * 0.56, topY - d * 0.34, rack.position.z + 0.51)
-      group.add(dot)
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // Data-flow packets along the path
-  // -------------------------------------------------------------------------
-  const packetGeo = track(new THREE.OctahedronGeometry(0.085, 0))
-  const packetMats = [
-    track(new THREE.MeshBasicMaterial({ color: 0xd79262, transparent: true, opacity: 0.9 })),
-    track(new THREE.MeshBasicMaterial({ color: 0x86b0a8, transparent: true, opacity: 0.85 })),
-  ]
-  const packets: Packet[] = []
-  const packetCount = lowDetail ? 4 : 8
-  for (let i = 0; i < packetCount; i++) {
-    const mesh = new THREE.Mesh(packetGeo, packetMats[i % 2])
-    group.add(mesh)
-    packets.push({ mesh, offset: i / packetCount, speed: 0.018 + (i % 3) * 0.006 })
-  }
-
-  // -------------------------------------------------------------------------
-  // Restrained floating particles
-  // -------------------------------------------------------------------------
-  const particleCount = lowDetail ? 28 : 72
-  const particlePositions = new Float32Array(particleCount * 3)
-  let seed = 1337
-  const random = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296
-    return seed / 4294967296
-  }
-  for (let i = 0; i < particleCount; i++) {
-    particlePositions[i * 3] = -24 + random() * 48
-    particlePositions[i * 3 + 1] = 0.6 + random() * 7
-    particlePositions[i * 3 + 2] = -10 + random() * 13
-  }
-  const particleGeo = track(new THREE.BufferGeometry())
-  particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3))
-  const particleMat = track(
-    new THREE.PointsMaterial({
-      color: 0xf0d9b8,
-      size: 0.055,
-      sizeAttenuation: true,
+  const runnerMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0xa96a3f,
+      roughness: 0.55,
+      metalness: 0.3,
       transparent: true,
-      opacity: 0.5,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.42,
     }),
   )
-  const particles = new THREE.Points(particleGeo, particleMat)
-  group.add(particles)
+  for (let i = 0; i < ARCH_WAYPOINTS.length - 1; i++) {
+    const a = ARCH_WAYPOINTS[i]!
+    const b = ARCH_WAYPOINTS[i + 1]!
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    const len = Math.hypot(dx, dz)
+    if (len < 0.05) continue
+    const strip = new THREE.Mesh(track(new THREE.BoxGeometry(0.1, 0.012, len)), runnerMat)
+    strip.position.set((a.x + b.x) * 0.5, 0.008, (a.z + b.z) * 0.5)
+    strip.rotation.y = Math.atan2(dx, dz)
+    strip.receiveShadow = false
+    group.add(strip)
+  }
 
   // -------------------------------------------------------------------------
-  // Active chapter state and update loop
+  // Helper: architectural planter + stylized olive shrub/tree
   // -------------------------------------------------------------------------
-  let active = 0
+  function addPlanter(x: number, z: number, tall = false) {
+    const pGroup = new THREE.Group()
+    pGroup.position.set(x, 0, z)
+    pGroup.add(boxMesh(tall ? 1.1 : 0.72, tall ? 0.56 : 0.48, tall ? 1.1 : 0.72, matTrim, 0, tall ? 0.28 : 0.24, 0))
+    const soil = boxMesh(tall ? 0.94 : 0.56, 0.06, tall ? 0.94 : 0.56, matWoodDark, 0, tall ? 0.55 : 0.47, 0, false)
+    pGroup.add(soil)
+    if (tall) {
+      const trunk = new THREE.Mesh(track(new THREE.CylinderGeometry(0.065, 0.095, 1.55, 8)), matWood)
+      trunk.position.y = 1.25
+      trunk.castShadow = castShadows
+      pGroup.add(trunk)
+      const crownA = new THREE.Mesh(track(new THREE.IcosahedronGeometry(0.68, 1)), matFoliage)
+      crownA.position.set(0, 2.25, 0)
+      crownA.scale.set(1.15, 0.78, 1.05)
+      crownA.castShadow = castShadows
+      pGroup.add(crownA)
+      const crownB = new THREE.Mesh(track(new THREE.IcosahedronGeometry(0.46, 1)), matFoliageLight)
+      crownB.position.set(0.38, 2.52, -0.18)
+      crownB.scale.set(1, 0.72, 1)
+      pGroup.add(crownB)
+    } else {
+      const bush = new THREE.Mesh(track(new THREE.IcosahedronGeometry(0.36, 1)), matFoliage)
+      bush.position.set(0, 0.78, 0)
+      bush.scale.set(1.05, 0.92, 1.05)
+      bush.castShadow = castShadows
+      pGroup.add(bush)
+    }
+    group.add(pGroup)
+  }
+
+  function addWallBoard(spec: SignSpec, x: number, y: number, z: number, rotY: number, w = 2.6, h = 1.62) {
+    const tex = trackTex(makeBoardTexture(spec))
+    const boardMat = track(new THREE.MeshBasicMaterial({ map: tex }))
+    const frame = boxMesh(w + 0.14, h + 0.14, 0.08, matWoodDark, x, y, z)
+    frame.rotation.y = rotY
+    group.add(frame)
+    const face = new THREE.Mesh(track(new THREE.PlaneGeometry(w, h)), boardMat)
+    face.position.set(x + Math.sin(rotY) * 0.048, y, z + Math.cos(rotY) * 0.048)
+    face.rotation.y = rotY
+    group.add(face)
+  }
+
+  // -------------------------------------------------------------------------
+  // Space 1 — Introduction Room furniture & entrance colonnade
+  // -------------------------------------------------------------------------
+  // Welcoming entrance colonnade pillars flanking open south edge
+  for (const px of [-9.4, -4.0]) {
+    group.add(boxMesh(0.42, ARCH_CONSTANTS.wallHeight, 0.42, matTrim, px, ARCH_CONSTANTS.wallHeight * 0.5, 6.72))
+  }
+  group.add(boxMesh(6.2, 0.24, 0.48, matTrim, -6.7, ARCH_CONSTANTS.wallHeight - 0.06, 6.72))
+  // Architectural nameboard on north wall left of window
+  addWallBoard(
+    {
+      eyebrow: '01 · INTRODUCTION',
+      title: 'Chinta Vijaya Kumar',
+      lines: ['Backend & Data Engineer', 'Python · SQL · PostgreSQL · Flask · Vue 3'],
+      tags: ['IIoT', 'APIs', 'Data Pipelines'],
+      accent: '#a96a3f',
+    },
+    -9.3,
+    1.95,
+    -0.81,
+    0,
+    2.45,
+    1.45,
+  )
+  // Minimal stone bench & planter
+  group.add(boxMesh(2.0, 0.12, 0.58, matWood, -8.8, 0.46, 1.3))
+  group.add(boxMesh(0.14, 0.42, 0.48, matSteel, -9.6, 0.21, 1.3))
+  group.add(boxMesh(0.14, 0.42, 0.48, matSteel, -8.0, 0.21, 1.3))
+  addPlanter(-10.1, 5.7, false)
+
+  // -------------------------------------------------------------------------
+  // Space 2 — Personal Studio furniture
+  // -------------------------------------------------------------------------
+  // Work desk along north wall (right of doorway to control room)
+  group.add(boxMesh(2.1, 0.09, 0.82, matWood, 5.4, 0.78, 0.05))
+  group.add(boxMesh(0.1, 0.74, 0.7, matSteel, 4.5, 0.37, 0.05))
+  group.add(boxMesh(0.1, 0.74, 0.7, matSteel, 6.3, 0.37, 0.05))
+  // Laptop silhouette on desk
+  group.add(boxMesh(0.54, 0.03, 0.36, matSteel, 5.35, 0.84, 0.08, false))
+  const laptopScreen = boxMesh(0.54, 0.34, 0.025, matSteel, 5.35, 1.0, -0.09, false)
+  laptopScreen.rotation.x = -0.2
+  group.add(laptopScreen)
+  // Bookshelf unit along north wall (left of doorway)
+  group.add(boxMesh(1.9, 2.25, 0.44, matWoodDark, -0.45, 1.125, -0.62))
+  for (let s = 0; s < 4; s++) {
+    const sy = 0.48 + s * 0.48
+    group.add(boxMesh(1.76, 0.05, 0.4, matWood, -0.45, sy, -0.6, false))
+    const colors = [matTerracotta, matMineral, matPaper, matTrim]
+    for (let k = 0; k < 5; k++) {
+      const h = 0.26 + ((s + k) % 3) * 0.045
+      group.add(boxMesh(0.085, h, 0.26, colors[(s + k) % colors.length]!, -1.1 + k * 0.32, sy + 0.025 + h * 0.5, -0.58, false))
+    }
+  }
+  addWallBoard(
+    {
+      eyebrow: '02 · PERSONAL STUDIO',
+      title: 'Background & Focus',
+      lines: ['B.Tech Data Science · KL University (8.8 CGPA)', 'Backend systems, ingestion & reliable data'],
+      tags: ['Backend', 'Data Eng', 'AI / RAG'],
+      accent: '#6f7d6c',
+    },
+    5.4,
+    2.05,
+    -0.81,
+    0,
+    2.25,
+    1.36,
+  )
+  // Woven mineral rug under center
+  group.add(boxMesh(3.8, 0.012, 2.6, matTrim, 2.0, 0.006, 3.0, false))
+  addPlanter(-0.9, 5.8, false)
+
+  // -------------------------------------------------------------------------
+  // Space 3 — Experience Control Room furniture
+  // -------------------------------------------------------------------------
+  // Technical monitoring console along north wall
+  group.add(boxMesh(3.1, 0.09, 0.88, matSteel, 3.2, 0.84, -8.1))
+  group.add(boxMesh(0.16, 0.8, 0.74, matWoodDark, 1.8, 0.4, -8.1))
+  group.add(boxMesh(0.16, 0.8, 0.74, matWoodDark, 4.6, 0.4, -8.1))
+  // Elevated monitoring screen array on north wall
+  addWallBoard(
+    {
+      eyebrow: '03 · CONTROL ROOM',
+      title: 'Triniti · Backend & IIoT',
+      lines: ['55,918+ sensor readings across 12 machines', 'SHA-256 import ledger · 53 pytest tests'],
+      tags: ['Flask', 'PostgreSQL', 'MQTT'],
+      accent: '#b88346',
+      dark: true,
+    },
+    7.1,
+    2.1,
+    -8.81,
+    0,
+    2.8,
+    1.58,
+  )
+  // Secondary telemetry console display board on angled stand
+  addWallBoard(
+    {
+      eyebrow: 'EXPERIENCE · 2024',
+      title: 'BeanInfosystems',
+      lines: ['Full-Stack & SQL intern modules', 'Query optimization & QA reporting'],
+      tags: ['Java', 'JS', 'SQL'],
+      accent: '#6f7d6c',
+      dark: true,
+    },
+    1.45,
+    1.8,
+    -5.0,
+    Math.PI / 2,
+    2.0,
+    1.22,
+  )
+  // Structural steel column marking the industrial feel
+  group.add(boxMesh(0.28, ARCH_CONSTANTS.wallHeight, 0.28, matSteel, 1.2, ARCH_CONSTANTS.wallHeight * 0.5, -2.0))
+
+  // -------------------------------------------------------------------------
+  // Space 4 — Project Workshop furniture & exhibit boards
+  // -------------------------------------------------------------------------
+  // Two physical oak-and-steel project workbenches
+  group.add(boxMesh(2.8, 0.1, 1.1, matWood, 13.4, 0.84, -1.6))
+  group.add(boxMesh(0.1, 0.8, 0.92, matSteel, 12.15, 0.4, -1.6))
+  group.add(boxMesh(0.1, 0.8, 0.92, matSteel, 14.65, 0.4, -1.6))
+  // Partial-height open divider partition creating spatial depth
+  group.add(boxMesh(0.2, 1.38, 2.2, matTrim, 16.3, 0.69, -7.2))
+  // Large project gallery wall boards along north wall
+  addWallBoard(
+    {
+      eyebrow: 'FEATURED · 01',
+      title: 'PlantView — Line 30',
+      lines: ['Excel → Parquet → MQTT → Flask/Socket.IO', 'PostgreSQL alarms + Vue 3 live KPIs'],
+      tags: ['MQTT', 'Socket.IO', 'Vue 3'],
+      accent: '#a96a3f',
+    },
+    12.5,
+    2.1,
+    -8.81,
+    0,
+    2.55,
+    1.52,
+  )
+  addWallBoard(
+    {
+      eyebrow: 'FEATURED · 04',
+      title: 'Document RAG Chatbot',
+      lines: ['PDF / Excel / CSV local ingestion & chunking', 'pgvector search + Ollama citations & pandas'],
+      tags: ['pgvector', 'Ollama', 'LlamaIndex'],
+      accent: '#5e7a72',
+    },
+    18.8,
+    2.1,
+    -8.81,
+    0,
+    2.55,
+    1.52,
+  )
+  addPlanter(19.6, -0.3, false)
+
+  // -------------------------------------------------------------------------
+  // Space 5 — Engineering Laboratory furniture
+  // -------------------------------------------------------------------------
+  // Central modular lab bench
+  group.add(boxMesh(2.6, 0.1, 1.15, matPaper, 25.5, 0.88, -4.8))
+  group.add(boxMesh(2.3, 0.78, 0.95, matMineral, 25.5, 0.39, -4.8))
+  addWallBoard(
+    {
+      eyebrow: '05 · ENGINEERING LAB',
+      title: 'Architecture Principles',
+      lines: ['Idempotent ingestion · Layered Flask APIs', 'Database-enforced roles · Evidence-based AI'],
+      tags: ['AWS CCP', 'PostgreSQL', 'pytest'],
+      accent: '#5e7a72',
+    },
+    22.8,
+    2.05,
+    -6.81,
+    0,
+    2.5,
+    1.48,
+  )
+  addWallBoard(
+    {
+      eyebrow: 'STACK & DEPTH',
+      title: 'Systems Toolkit',
+      lines: ['Python · SQL · PostgreSQL · pgvector', 'Vue 3 · Cloudflare Workers · GitHub Actions'],
+      tags: ['REST', 'WebSockets', 'Parquet'],
+      accent: '#a96a3f',
+    },
+    28.3,
+    2.05,
+    -6.81,
+    0,
+    2.3,
+    1.4,
+  )
+  addPlanter(28.8, 0.8, false)
+
+  // -------------------------------------------------------------------------
+  // Space 6 — Open Courtyard features
+  // -------------------------------------------------------------------------
+  // Calm reflecting water basin
+  group.add(boxMesh(4.0, 0.28, 2.2, matTrim, 22.8, 0.14, 7.6))
+  group.add(boxMesh(3.64, 0.08, 1.84, matWater, 22.8, 0.25, 7.6, false))
+  // Architectural courtyard bench
+  group.add(boxMesh(2.6, 0.14, 0.62, matWood, 28.9, 0.48, 7.2))
+  group.add(boxMesh(0.24, 0.42, 0.56, matTrim, 27.8, 0.21, 7.2))
+  group.add(boxMesh(0.24, 0.42, 0.56, matTrim, 30.0, 0.21, 7.2))
+  // Sculpted courtyard olive trees framing the open horizon (clear of lab->courtyard sightline)
+  addPlanter(21.4, 5.6, true)
+  addPlanter(30.4, 3.9, true)
+  addPlanter(29.8, 10.6, true)
+  // Farewell architectural plaque on north wall beside portal
+  addWallBoard(
+    {
+      eyebrow: '06 · OPEN COURTYARD',
+      title: "Let's Build Together",
+      lines: ['Open to Backend, Data Engineering &', 'Full-Stack roles where reliability matters.'],
+      tags: ['Email', 'LinkedIn', 'GitHub'],
+      accent: '#6f7d6c',
+    },
+    22.5,
+    1.9,
+    2.22,
+    0,
+    2.35,
+    1.4,
+  )
+
+  // -------------------------------------------------------------------------
+  // Interactive Doorway Floor Threshold Markers + Wall Plaques
+  // -------------------------------------------------------------------------
+  for (const door of ARCH_DOORWAYS) {
+    const destRoom = getRoomById(door.to)
+    const accent = new THREE.Color(destRoom?.accentHex ?? '#a96a3f')
+
+    const ringMat = track(
+      new THREE.MeshBasicMaterial({
+        color: accent,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    )
+    const ring = new THREE.Mesh(track(new THREE.RingGeometry(0.55, 0.72, 32)), ringMat)
+    ring.rotation.x = -Math.PI / 2
+    ring.position.y = 0.02
+
+    const markerGroup = new THREE.Group()
+    markerGroup.name = `room-marker-${door.to}`
+    markerGroup.position.set(door.x, 0, door.z)
+    markerGroup.add(ring)
+
+    // Clickable invisible floor pad spanning the whole doorway opening
+    const hitPad = new THREE.Mesh(
+      track(new THREE.PlaneGeometry(door.wallAxis === 'x' ? 1.4 : door.width, door.wallAxis === 'x' ? door.width : 1.4)),
+      track(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })),
+    )
+    hitPad.rotation.x = -Math.PI / 2
+    hitPad.position.y = 0.03
+    markerGroup.add(hitPad)
+
+    group.add(markerGroup)
+    roomMarkers.push({ doorId: door.id, toRoomId: door.to, group: markerGroup, ring, ringMat })
+
+    // Next-room wall sign mounted beside the doorway jamb
+    if (destRoom) {
+      const plaqueTex = trackTex(makeRoomPlaqueTexture(destRoom.shortLabel, destRoom.accentHex))
+      const plaqueMat = track(new THREE.MeshBasicMaterial({ map: plaqueTex }))
+      const plaque = new THREE.Mesh(track(new THREE.PlaneGeometry(1.15, 0.34)), plaqueMat)
+      if (door.wallAxis === 'x') {
+        plaque.position.set(door.wallCoord - door.normalX * 0.16, 2.08, door.z + door.width * 0.5 + 0.72)
+        plaque.rotation.y = door.normalX > 0 ? -Math.PI / 2 : Math.PI / 2
+      } else {
+        plaque.position.set(door.x + door.width * 0.5 + 0.74, 2.08, door.wallCoord - door.normalZ * 0.16)
+        plaque.rotation.y = door.normalZ > 0 ? 0 : Math.PI
+      }
+      group.add(plaque)
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Interactive Exhibit Pedestals (visible architectural lecterns!)
+  // -------------------------------------------------------------------------
+  for (const exhibit of ARCH_EXHIBITS) {
+    const accent = new THREE.Color(exhibit.accentHex)
+    const standGroup = new THREE.Group()
+    standGroup.name = `exhibit-stand-${exhibit.id}`
+    standGroup.position.set(exhibit.x, 0, exhibit.z)
+    standGroup.rotation.y = exhibit.yaw
+
+    const base = new THREE.Mesh(track(new THREE.BoxGeometry(0.95, 1.02, 0.52)), matSteel)
+    base.position.y = 0.51
+    base.castShadow = castShadows
+    base.receiveShadow = castShadows
+    standGroup.add(base)
+
+    // Brass collar base trim
+    const collar = new THREE.Mesh(track(new THREE.BoxGeometry(1.06, 0.08, 0.62)), matBrass)
+    collar.position.y = 0.04
+    standGroup.add(collar)
+
+    // Crisp visible exhibit screen on top lectern
+    const screenTex = trackTex(
+      makeBoardTexture({
+        eyebrow: 'CLICK TO INSPECT',
+        title: exhibit.shortLabel,
+        lines: [exhibit.label, 'Architecture & walkthrough'],
+        accent: exhibit.accentHex,
+        dark: true,
+        width: 384,
+        height: 240,
+      }),
+    )
+    const screenMat = track(new THREE.MeshBasicMaterial({ map: screenTex }))
+    const screenBacking = new THREE.Mesh(track(new THREE.BoxGeometry(1.02, 0.64, 0.06)), matWoodDark)
+    screenBacking.position.set(0, 1.18, 0.06)
+    screenBacking.rotation.x = -0.52
+    standGroup.add(screenBacking)
+
+    const screen = new THREE.Mesh(track(new THREE.PlaneGeometry(0.94, 0.56)), screenMat)
+    screen.position.set(0, 1.2, 0.095)
+    screen.rotation.x = -0.52
+    standGroup.add(screen)
+
+    // Floor interaction ring
+    const ringMat = track(
+      new THREE.MeshBasicMaterial({
+        color: accent,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      }),
+    )
+    const ring = new THREE.Mesh(track(new THREE.RingGeometry(0.68, 0.78, 32)), ringMat)
+    ring.rotation.x = -Math.PI / 2
+    ring.position.y = 0.02
+    standGroup.add(ring)
+
+    group.add(standGroup)
+    exhibitStands.push({ exhibitId: exhibit.id, group: standGroup, base, screen, ringMat, label: exhibit.label })
+  }
+
+  // -------------------------------------------------------------------------
+  // Active chapter lighting emphasis & subtle calm animations
+  // -------------------------------------------------------------------------
+  let active = -1
 
   function setActiveChapter(index: number) {
-    active = Math.min(handles.length - 1, Math.max(0, index))
-    handles.forEach((handle, i) => {
-      const isActive = i === active
-      handle.ringOuter.opacity = isActive ? 0.95 : 0.24
-      handle.ringInner.opacity = isActive ? 0.45 : 0.14
-      handle.gate.opacity = isActive ? 0.72 : 0.3
-      handle.beam.opacity = isActive ? 0.36 : 0.09
-    })
+    active = Math.max(0, Math.min(ARCH_ROOMS.length - 1, index))
+    for (const item of roomLights) {
+      item.light.intensity = item.chapterIndex === active ? item.baseIntensity * 1.38 : item.baseIntensity * 0.85
+    }
+    const activeRoom = ARCH_ROOMS[active]
+    for (const marker of roomMarkers) {
+      const door = ARCH_DOORWAYS.find((d) => d.id === marker.doorId)
+      const isNext = door?.from === activeRoom?.id
+      marker.ringMat.opacity = isNext ? 0.72 : 0.24
+    }
+    for (const stand of exhibitStands) {
+      const ex = ARCH_EXHIBITS.find((e) => e.id === stand.exhibitId)
+      stand.ringMat.opacity = ex?.roomId === activeRoom?.id ? 0.72 : 0.26
+    }
   }
 
   setActiveChapter(0)
 
   function update(_dt: number, elapsed: number, activeChapterIndex: number) {
     if (activeChapterIndex !== active) setActiveChapter(activeChapterIndex)
-
-    // Landmarks rotate and bob slowly
-    handles.forEach((handle, i) => {
-      handle.icon.rotation.y = elapsed * (i % 2 === 0 ? 0.55 : -0.45) + i
-      handle.icon.position.y = 3.2 + Math.sin(elapsed * 1.2 + i) * 0.08
-    })
-
-    const activeHandle = handles[active]
-    if (activeHandle) {
-      const pulse = 1 + Math.sin(elapsed * 2.2) * 0.025
-      activeHandle.ringMesh.scale.setScalar(Math.min(1, Math.max(0.9, pulse)))
+    const pulse = 1 + Math.sin(elapsed * 2.2) * 0.045
+    const activeRoom = ARCH_ROOMS[active]
+    for (const marker of roomMarkers) {
+      const door = ARCH_DOORWAYS.find((d) => d.id === marker.doorId)
+      marker.ring.scale.setScalar(door?.from === activeRoom?.id ? pulse : 1)
     }
-
-    // Data packets travel forward along the journey path
-    for (const packet of packets) {
-      const t = (packet.offset + elapsed * packet.speed) % 1
-      const point = curve.getPointAt(t)
-      packet.mesh.position.set(point.x, 0.4 + Math.sin(elapsed * 2 + packet.offset * 12) * 0.06, point.z)
-      packet.mesh.rotation.y = elapsed * 1.6 + packet.offset * 6
-    }
-
-    particles.position.y = Math.sin(elapsed * 0.25) * 0.25
   }
 
   function dispose() {
-    for (const texture of textures) texture.dispose()
+    for (const tex of textures) tex.dispose()
     textures.length = 0
     const seen = new Set<unknown>()
     for (const item of disposables) {
@@ -643,23 +1072,16 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       try {
         item.dispose()
       } catch {
-        // Some shared helpers are already disposed; ignore.
+        // Ignore already-disposed shared objects.
       }
     }
     disposables.length = 0
-    roomMarkers.forEach((marker) => {
-      marker.group.removeFromParent()
-      marker.group.clear()
-    })
-    exhibitStands.forEach((stand) => {
-      stand.group.removeFromParent()
-      stand.group.clear()
-    })
     roomMarkers.length = 0
     exhibitStands.length = 0
+    roomLights.length = 0
     group.removeFromParent()
     group.clear()
   }
 
-  return { group, update, setActiveChapter, roomMarkers, exhibitStands, dispose }
+  return { group, roomMarkers, exhibitStands, update, setActiveChapter, dispose }
 }

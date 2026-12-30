@@ -68,10 +68,15 @@ function togglePause() {
   align-items: center;
   gap: 10px;
   padding: 5px 5px 5px 12px;
-  border: 1px solid rgba(236, 224, 204, 0.16);
+  border: 1px solid rgba(236, 224, 204, 0.22);
   border-radius: 999px;
-  background: rgba(24, 20, 16, 0.92);
+  background: rgba(24, 20, 16, 0.94);
+  color: #f3ede2;
   box-shadow: 0 16px 40px -26px rgba(0, 0, 0, 0.9);
+  --color-ink: #f3ede2;
+  --color-muted: #d2c7b6;
+  --color-accent: #e0a170;
+  --color-accent-2: #b4c4ae;
 }
 
 .jay-hud__meta {
@@ -83,9 +88,9 @@ function togglePause() {
 .jay-hud__count {
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.1em;
-  color: var(--color-accent-2);
+  color: #e6c3a1;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -117,24 +122,24 @@ function togglePause() {
 
 .jay-hud__btn {
   display: inline-flex;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: var(--color-muted);
+  color: #d6cbb9;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
 }
 
 .jay-hud__btn:hover {
-  background: rgba(215, 146, 98, 0.12);
-  color: var(--color-ink);
+  background: rgba(224, 161, 112, 0.2);
+  color: #ffffff;
 }
 
 .jay-hud__btn.is-primary {
-  color: var(--color-ink);
+  color: #f6efe2;
 }
 
 .jay-hud__btn[aria-pressed='true'] {

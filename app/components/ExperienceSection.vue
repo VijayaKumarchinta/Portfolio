@@ -6,7 +6,7 @@ import { experience } from '~/data/portfolio'
   <section id="experience" class="shell border-t border-line-2 py-20 sm:py-24" aria-labelledby="exp-title">
     <SectionHeading
       path="~/vijaya/experience"
-      chapter="Ch 02 · About Me"
+      chapter="Ch 03 · Experience"
       label="WHERE_I_HAVE_WORKED"
       title="Experience."
       heading-id="exp-title"

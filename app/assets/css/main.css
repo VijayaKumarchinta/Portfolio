@@ -127,7 +127,7 @@
 
   @media (min-width: 1024px) {
     .app-shell {
-      --jay-stage: clamp(300px, 31vw, 450px);
+      --jay-stage: clamp(360px, 37vw, 540px);
     }
 
     .app-shell > main,
@@ -138,14 +138,14 @@
 
   @media (max-width: 1023.98px) {
     .app-shell {
-      --jay-band: 224px;
+      --jay-band: 232px;
       padding-bottom: calc(var(--jay-band) + env(safe-area-inset-bottom, 0px));
     }
   }
 
   @media (min-width: 640px) and (max-width: 1023.98px) {
     .app-shell {
-      --jay-band: 232px;
+      --jay-band: 244px;
     }
   }
 
