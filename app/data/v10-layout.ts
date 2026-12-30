@@ -57,9 +57,9 @@ export interface ArchRoomDef {
   idleYawDesktop?: number
   idleYawMobile?: number
   /** Extra camera offset for this room. */
-  cameraOffset?: { x: number; y: number; z: number }
+  cameraOffset: { x: number; y: number; z: number }
   /** Additional look offset for Jay. */
-  lookOffset?: { x: number; y: number; z: number }
+  lookOffset: { x: number; y: number; z: number }
   /** Whether overhead structural beams are drawn. */
   hasBeams: boolean
   /** Narration line shown when the room is reached. */
@@ -73,12 +73,12 @@ export interface ArchRoomDef {
 }
 
 export interface ArchDoorwayDef {
-  /** Narration/chapter id shown while passing through. */
+    /** Narration/chapter id shown while passing through. */
   chapterId?: string
   /** Dialogue line for the transition. */
-  prompt?: string
+  prompt: string
   /** Line describing what the doorway leads to. */
-  throughLine?: string
+  throughLine: string
   id: string
   from: string
   to: string
@@ -101,6 +101,8 @@ export interface ArchDoorwayDef {
 export interface ArchExhibitDef {
   /** Short label shown on the lectern screen. */
   label: string
+  /** Short prompt shown when the visitor points at the exhibit. */
+  prompt: string
   /** One-line description. */
   explainLine: string
   /** Chapter id the exhibit belongs to. */
@@ -137,7 +139,7 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     accent: '#a96a3f',
     anchor: { x: -2.2, z: 3.4 },
     name: 'Entrance',
-    accentHex: 0xa96a3f,
+    accentHex: '#a96a3f',
     floorColor: 0xebe4d6,
     floorInlayColor: 0xcbc0aa,
     lightColor: 0xffe6bf,
@@ -156,7 +158,7 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     accent: '#6f7d6c',
     anchor: { x: -4.0, z: -3.6 },
     name: 'Studio',
-    accentHex: 0x6f7d6c,
+    accentHex: '#6f7d6c',
     floorColor: 0xece6d8,
     floorInlayColor: 0xc2b8a2,
     lightColor: 0xe8f0e2,
@@ -175,7 +177,7 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     accent: '#b88346',
     anchor: { x: 7.8, z: -3.6 },
     name: 'Experience',
-    accentHex: 0xb88346,
+    accentHex: '#b88346',
     floorColor: 0xe9e2d4,
     floorInlayColor: 0xc9bda6,
     lightColor: 0xffe9cf,
@@ -194,7 +196,7 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     accent: '#a96a3f',
     anchor: { x: 5.2, z: -7.8 },
     name: 'Workshop',
-    accentHex: 0xa96a3f,
+    accentHex: '#a96a3f',
     floorColor: 0xe7dfd0,
     floorInlayColor: 0xc6b89f,
     lightColor: 0xffe3c2,
@@ -213,7 +215,7 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     accent: '#5e7a72',
     anchor: { x: 17.3, z: -7.8 },
     name: 'Lab',
-    accentHex: 0x5e7a72,
+    accentHex: '#5e7a72',
     floorColor: 0xe6e9e2,
     floorInlayColor: 0xb9c4b8,
     lightColor: 0xdceae2,
@@ -221,8 +223,6 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     hasBeams: true,
     entryLine: 'The lab covers technical skills and applied AI.',
     prompt: 'Finish the journey in the courtyard.',
-    cameraOffset: { x: 0.4, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
     cameraOffset: { x: 0.4, y: 0, z: 0.0 },
     lookOffset: { x: 0.0, y: 0, z: 0.0 },
   },
@@ -234,7 +234,7 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     accent: '#6f7d6c',
     anchor: { x: 17.3, z: -2.4 },
     name: 'Courtyard',
-    accentHex: 0x6f7d6c,
+    accentHex: '#6f7d6c',
     floorColor: 0xe8e4d6,
     floorInlayColor: 0xc9c2ae,
     lightColor: 0xeef0e0,
@@ -263,8 +263,6 @@ export const ARCH_DOORWAYS: ArchDoorwayDef[] = [
     to: 'studio',
     chapterId: '01',
     prompt: 'Welcome. Let us walk from the entrance into the studio.',
-    cameraOffset: { x: 0.0, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
     throughLine: 'A short passage into the personal studio.',
     axis: 'z',
     coord: -1.2,
@@ -338,7 +336,8 @@ export const ARCH_EXHIBITS: ArchExhibitDef[] = [
     projectId: 'machine-sensor-api',
     x: 9.0,
     z: -3.6,
-    label: 'Machine Sensor API',
+        label: 'Machine Sensor API',
+    prompt: 'Machine Sensor API',
     explainLine: 'Ingests and normalises machine telemetry into queryable APIs.',
     chapterId: '02',
     accentHex: '#b88346',
@@ -350,7 +349,8 @@ export const ARCH_EXHIBITS: ArchExhibitDef[] = [
     projectId: 'plantview',
     x: 5.2,
     z: -7.8,
-    label: 'PlantView — Line Speed 30',
+        label: 'PlantView — Line Speed 30',
+    prompt: 'PlantView — Line Speed 30',
     explainLine: 'Real-time line speed and quality monitoring for a production line.',
     chapterId: '03',
     accentHex: '#a96a3f',
@@ -362,7 +362,8 @@ export const ARCH_EXHIBITS: ArchExhibitDef[] = [
     projectId: 'doc-rag-bot',
     x: 9.0,
     z: -8.4,
-    label: 'Document RAG Chatbot',
+        label: 'Document RAG Chatbot',
+    prompt: 'Document RAG Chatbot',
     explainLine: 'Local document ingestion with retrieval-augmented Q&A.',
     chapterId: '03',
     accentHex: '#5e7a72',

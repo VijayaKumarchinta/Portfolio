@@ -6,7 +6,8 @@ import {
   ARCH_ROOMS,
   ARCH_WAYPOINTS,
   getRoomById,
-  type ArchAxis,
+    type ArchAxis,
+  type ArchRoomDef,
   type ArchWallSide,
 } from '~/data/v10-layout'
 import type { JayStationKind } from '~/data/jayStory'
@@ -439,10 +440,8 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     spanStart: number,
     spanEnd: number,
   ) {
-    // `ArchRoomDef` carries no wall-mode data, so every wall is built full-height.
+        // `ArchRoomDef` carries no wall-mode data, so every wall is built full-height.
     // (Reading a missing wallModes object here threw at runtime.)
-    const mode: 'full' | 'partial' | 'parapet' | 'cutaway' | 'open' = 'full'
-    if (mode === 'open') return
 
     // Gather all doorways that sit on this exact wall plane within [spanStart, spanEnd]
     // (ArchDoorwayDef uses `axis`/`coord`, not wallAxis/wallCoord).
@@ -523,14 +522,7 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     )
     if (hasDoorOnPlane) return
 
-    const height =
-      mode === 'cutaway'
-        ? ARCH_CONSTANTS.cutawayHeight
-        : mode === 'parapet'
-          ? ARCH_CONSTANTS.parapetHeight
-          : mode === 'partial'
-            ? 2.25
-            : ARCH_CONSTANTS.wallHeight
+        const height = ARCH_CONSTANTS.wallHeight
 
     // `ArchRoomDef` carries no window list, so there are no window openings.
     // (Reading a missing windows array here threw at runtime.)
@@ -964,11 +956,11 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
   // Interactive Exhibit Pedestals (visible architectural lecterns!)
   // -------------------------------------------------------------------------
   for (const exhibit of ARCH_EXHIBITS) {
-    const accent = new THREE.Color(exhibit.accentHex)
+    const accent = new THREE.Color(exhibit.accentHex ?? '#b88346')
     const standGroup = new THREE.Group()
     standGroup.name = `exhibit-stand-${exhibit.id}`
     standGroup.position.set(exhibit.x, 0, exhibit.z)
-    standGroup.rotation.y = exhibit.yaw
+    standGroup.rotation.y = exhibit.yaw ?? 0
 
     const base = new THREE.Mesh(track(new THREE.BoxGeometry(0.95, 1.02, 0.52)), matSteel)
     base.position.y = 0.51
@@ -985,9 +977,9 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     const screenTex = trackTex(
       makeBoardTexture({
         eyebrow: 'CLICK TO INSPECT',
-        title: exhibit.shortLabel,
+        title: exhibit.label,
         lines: [exhibit.label, 'Architecture & walkthrough'],
-        accent: exhibit.accentHex,
+        accent: exhibit.accentHex ?? '#b88346',
         dark: true,
         width: 384,
         height: 240,

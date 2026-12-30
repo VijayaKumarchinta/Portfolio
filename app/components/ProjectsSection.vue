@@ -31,9 +31,9 @@ function openExhibit(exhibitId: string, chapterId: string) {
         type="button"
         class="btn btn-ghost min-h-10 px-3.5 py-2 font-mono text-[11px]"
         :aria-pressed="journey.exhibitSelection.value?.id === exhibit.id"
-        @click="openExhibit(exhibit.id, exhibit.chapterId)"
+        @click="openExhibit(exhibit.id, exhibit.chapterId ?? '')"
       >
-        Inspect {{ exhibit.shortLabel }} Exhibit
+        Inspect {{ exhibit.label }} Exhibit
       </button>
     </div>
 

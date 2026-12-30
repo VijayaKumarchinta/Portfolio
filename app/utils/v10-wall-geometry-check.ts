@@ -70,8 +70,8 @@ function buildWallSegments(): WallSeg[] {
         continue
       }
       // Plain wall: one segment for this room edge.
-      const span = axis === 'x' ? [room.bounds.minZ, room.bounds.maxZ] : [room.bounds.minX, room.bounds.maxX]
-      segments.push({ axis, coord, start: span[0], end: span[1], y0: 0, y1: ARCH_CONSTANTS.wallHeight, rooms: [room.id] })
+            const span: number[] = axis === 'x' ? [room.bounds.minZ, room.bounds.maxZ] : [room.bounds.minX, room.bounds.maxX]
+      segments.push({ axis, coord, start: span[0]!, end: span[1]!, y0: 0, y1: ARCH_CONSTANTS.wallHeight, rooms: [room.id] })
     }
   }
 

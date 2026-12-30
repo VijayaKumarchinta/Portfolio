@@ -277,8 +277,7 @@ async function initScene(): Promise<void> {
   )
   navigation.setCurrentRoom(currentRoom.id)
 
-  const getIdleYaw = (room = currentRoom) =>
-    window.innerWidth < 1024 ? room.idleYawMobile : room.idleYawDesktop
+    const getIdleYaw = (room = currentRoom) =>    (window.innerWidth < 1024 ? room.idleYawMobile : room.idleYawDesktop) ?? 0
 
   let yaw = getIdleYaw()
   let reactionActive = false
