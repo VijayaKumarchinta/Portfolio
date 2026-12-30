@@ -17,3 +17,7 @@ dist
 .DS_Store
 Thumbs.db
 .preview
+
+# Browser QA tooling and artifacts (local, not source)
+.playwright-browsers/
+qa-artifacts/

@@ -1,4 +1,4 @@
-import { ARCH_DOORWAYS, ARCH_EXHIBITS, ARCH_ROOMS } from './jayArchitecture'
+import { ARCH_DOORWAYS, ARCH_EXHIBITS, ARCH_ROOMS } from './v10-layout'
 
 export type JayAnimationState =
   | 'entrance'
@@ -271,7 +271,10 @@ export const jaySlice: {
     id: room.id,
     kind: 'room' as const,
     name: room.name,
-    chapterId: room.chapterId,
+    // Rooms carry a zero-based chapterIndex; the doorways/exhibits use the
+    // same chapters as two-digit ids ('01'..'05'). Pad so ids line up.
+    chapterId: String(room.chapterIndex).padStart(2, '0'),
+
     entryLine: room.entryLine,
     prompt: room.prompt,
   })),

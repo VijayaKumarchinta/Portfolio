@@ -11,11 +11,11 @@ import {
   getRoomAt,
   getRoomById,
   validateBuildingLayout,
-} from '~/data/jayArchitecture'
+} from '~/data/v10-layout'
 import { jayChapters, jaySlice, type JayAnimationState } from '~/data/jayStory'
 
 /**
- * Persistent Three.js canvas for Jay inside the V9 Open-Plan Architectural Building.
+ * Persistent Three.js canvas for Jay inside the V10 Open-Plan Architectural Building.
  *
  * - Client only: Three.js, GLTFLoader, and the building generator load after mount.
  * - One WebGL renderer, one animation loop, complete disposal on unmount.

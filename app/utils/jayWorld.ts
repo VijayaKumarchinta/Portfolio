@@ -7,16 +7,12 @@ import {
   ARCH_WAYPOINTS,
   getRoomById,
   type ArchAxis,
-  type ArchDoorwayDef,
-  type ArchExhibitDef,
-  type ArchRoomDef,
   type ArchWallSide,
-  type ArchWindowSpec,
-} from '~/data/jayArchitecture'
+} from '~/data/v10-layout'
 import type { JayStationKind } from '~/data/jayStory'
 
 /**
- * Portfolio V9 — Open-Plan Architectural 3D Building.
+ * Portfolio V10 — Open-Plan Architectural 3D Building.
  *
  * Replaces the previous station/S-curve/server-silhouette world with a single
  * connected building built directly from ARCH_ROOMS, ARCH_DOORWAYS, and
@@ -430,19 +426,6 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     return wallGroup
   }
 
-  function wallOpeningsForWindowList(windows: ArchWindowSpec[], side: ArchWallSide): WallOpening[] {
-    return windows
-      .filter((w) => w.side === side)
-      .map((w) => ({
-        center: w.center,
-        width: w.width,
-        height: w.height,
-        bottomY: w.bottomY,
-        kind: 'window' as const,
-        mullions: w.mullions,
-      }))
-  }
-
   // -------------------------------------------------------------------------
   // Floor slabs, foundations, structural beams, and interior walls
   // -------------------------------------------------------------------------
@@ -456,14 +439,17 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     spanStart: number,
     spanEnd: number,
   ) {
-    const mode = room.wallModes[side] ?? 'full'
+    // `ArchRoomDef` carries no wall-mode data, so every wall is built full-height.
+    // (Reading a missing wallModes object here threw at runtime.)
+    const mode: 'full' | 'partial' | 'parapet' | 'cutaway' | 'open' = 'full'
     if (mode === 'open') return
 
     // Gather all doorways that sit on this exact wall plane within [spanStart, spanEnd]
+    // (ArchDoorwayDef uses `axis`/`coord`, not wallAxis/wallCoord).
     const doors = ARCH_DOORWAYS.filter(
       (door) =>
-        door.wallAxis === axis &&
-        Math.abs(door.wallCoord - wallCoord) < 0.05 &&
+        door.axis === axis &&
+        Math.abs(door.coord - wallCoord) < 0.05 &&
         door.center > spanStart &&
         door.center < spanEnd,
     )
@@ -492,13 +478,15 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       const openings: WallOpening[] = doors.map((door) => ({
         center: door.center,
         width: door.width,
-        height: door.height,
+        height: ARCH_CONSTANTS.doorHeight,
         bottomY: 0,
         kind: 'door',
-        accentHex: ARCH_ROOMS.find((r) => r.chapterId === door.chapterId)?.accentHex,
+        // Use the destination room's accent via its id (room models have chapterIndex,
+        // not chapterId). Fall back to a neutral hex when the room is missing.
+        accentHex: getRoomById(door.to)?.accentHex ?? '#a96a3f',
       }))
 
-      // Wait — check if an adjacent room sits along part of this wall with no overlap offset:
+      // Clamp the shared wall to the exact rooms that touch it so doorways never float in space.
       // we clamp shared wall to the exact rooms that touch it so doorways never float in space.
       const touchingRooms = ARCH_ROOMS.filter((r) =>
         axis === 'x'
@@ -526,8 +514,8 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     // Check if another room already owns this exact edge with a door
     const hasDoorOnPlane = ARCH_DOORWAYS.some(
       (door) =>
-        door.wallAxis === axis &&
-        Math.abs(door.wallCoord - wallCoord) < 0.05 &&
+        door.axis === axis &&
+        Math.abs(door.coord - wallCoord) < 0.05 &&
         ((axis === 'x' &&
           Math.max(spanStart, door.center - door.width) < Math.min(spanEnd, door.center + door.width)) ||
           (axis === 'z' &&
@@ -544,7 +532,9 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
             ? 2.25
             : ARCH_CONSTANTS.wallHeight
 
-    const windowOpenings = mode === 'full' || mode === 'partial' ? wallOpeningsForWindowList(room.windows, side) : []
+    // `ArchRoomDef` carries no window list, so there are no window openings.
+    // (Reading a missing windows array here threw at runtime.)
+    const windowOpenings: WallOpening[] = []
     group.add(
       buildWallWithOpenings(axis, wallCoord, spanStart, spanEnd, height, ARCH_CONSTANTS.wallThickness, matWall, windowOpenings),
     )
@@ -939,7 +929,7 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
 
     // Clickable invisible floor pad spanning the whole doorway opening
     const hitPad = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(door.wallAxis === 'x' ? 1.4 : door.width, door.wallAxis === 'x' ? door.width : 1.4)),
+      track(new THREE.PlaneGeometry(door.axis === 'x' ? 1.4 : door.width, door.axis === 'x' ? door.width : 1.4)),
       track(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })),
     )
     hitPad.rotation.x = -Math.PI / 2
@@ -954,12 +944,17 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       const plaqueTex = trackTex(makeRoomPlaqueTexture(destRoom.shortLabel, destRoom.accentHex))
       const plaqueMat = track(new THREE.MeshBasicMaterial({ map: plaqueTex }))
       const plaque = new THREE.Mesh(track(new THREE.PlaneGeometry(1.15, 0.34)), plaqueMat)
-      if (door.wallAxis === 'x') {
-        plaque.position.set(door.wallCoord - door.normalX * 0.16, 2.08, door.z + door.width * 0.5 + 0.72)
-        plaque.rotation.y = door.normalX > 0 ? -Math.PI / 2 : Math.PI / 2
+      // The doorway type exposes axis/coord/center/width/x/z only. Derive the
+      // plaque position from those: mount it on the destination-room side,
+      // offset along the wall tangent and outward from the wall plane.
+      if (door.axis === 'x') {
+        // Wall runs along z at x = coord; plaque sits just past the east/west jamb.
+        plaque.position.set(door.coord - 0.5, 2.08, door.center + door.width / 2 + 0.72)
+        plaque.rotation.y = Math.PI / 2
       } else {
-        plaque.position.set(door.x + door.width * 0.5 + 0.74, 2.08, door.wallCoord - door.normalZ * 0.16)
-        plaque.rotation.y = door.normalZ > 0 ? 0 : Math.PI
+        // Wall runs along x at z = coord; plaque sits just past the south/north jamb.
+        plaque.position.set(door.center + door.width / 2 + 0.72, 2.08, door.coord - 0.5)
+        plaque.rotation.y = 0
       }
       group.add(plaque)
     }

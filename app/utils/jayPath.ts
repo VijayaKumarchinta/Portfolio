@@ -1,4 +1,4 @@
-import { ARCH_CONSTANTS, ARCH_ROOMS, ARCH_WAYPOINTS } from '~/data/jayArchitecture'
+import { ARCH_CONSTANTS, ARCH_ROOMS, ARCH_WAYPOINTS } from '~/data/v10-layout'
 
 /**
  * Jay's physical walking path derived strictly from the architectural layout.

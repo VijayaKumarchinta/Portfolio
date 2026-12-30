@@ -9,7 +9,10 @@
     "preview": "nuxi preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
-    "portfolio-v10-check": "cd app/utils && npx tsx v10-layout-check.ts"
+    "portfolio-v10-check": "cd app/utils && npx tsx v10-layout-check.ts",
+    "portfolio-v10-regression": "npx tsx app/utils/v10-layout-regression.cjs",
+    "portfolio-v10-migration": "npx tsx check-migration.cjs",
+    "portfolio-v10-validate": "npm run portfolio-v10-check && npm run portfolio-v10-regression && npm run portfolio-v10-migration"
   },
   "dependencies": {
     "gsap": "^3.15.1",

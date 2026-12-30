@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useJayJourney } from '~/composables/useJayJourney'
-import { ARCH_EXHIBITS } from '~/data/jayArchitecture'
+import { ARCH_EXHIBITS } from '~/data/v10-layout'
 import { projects } from '~/data/portfolio'
 
 const journey = useJayJourney()

@@ -44,6 +44,7 @@ function clamp(value: number, min: number, max: number): number {
 function place() {
   frame = 0
   const a = anchor.value
+  if (!a) return
   const el = bubbleEl.value
   if (!a.ready || !el) return
   const w = window.innerWidth

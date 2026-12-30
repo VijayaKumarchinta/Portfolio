@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useJayJourney } from '~/composables/useJayJourney'
 import { useJayNavigation } from '~/composables/useJayNavigation'
-import { ARCH_EXHIBITS } from '~/data/jayArchitecture'
+import { ARCH_EXHIBITS } from '~/data/v10-layout'
 import { projects } from '~/data/portfolio'
 
 const journey = useJayJourney()
