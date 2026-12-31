@@ -72,7 +72,6 @@ onBeforeUnmount(() => {
     class="site-header fixed inset-x-0 top-0 z-50 transition-colors duration-300"
     :class="[
       scrolled || menuOpen ? 'is-glass border-b border-line' : 'bg-transparent',
-      { 'header-over-scrim': !scrolled && !menuOpen && !skipped },
     ]"
   >
     <div class="shell flex h-[72px] items-center justify-between gap-3">
@@ -237,26 +236,6 @@ onBeforeUnmount(() => {
 
 .site-header.is-glass::before {
   opacity: 1;
-}
-
-@media (min-width: 1024px) {
-  .site-header.header-over-scrim {
-    --color-ink: #f3ede2;
-    --color-ink-soft: #ded5c6;
-    --color-muted: #cfc4b3;
-    --color-faint: #b3a792;
-    --color-accent: #e0a170;
-    --color-accent-2: #a9b9a2;
-    --color-line: rgba(236, 224, 204, 0.22);
-  }
-
-  .site-header.header-over-scrim .btn-ghost,
-  .site-header.header-over-scrim .icon-link {
-    --color-ink: #2a2520;
-    --color-muted: #463f37;
-    --color-accent: #6f4020;
-    --color-line: rgba(42, 37, 32, 0.22);
-  }
 }
 
 

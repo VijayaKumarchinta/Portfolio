@@ -147,8 +147,8 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     hasBeams: true,
     entryLine: 'Welcome to the studio. I am Jay, your guide.',
     prompt: 'Use the arrow keys or scroll to walk through the building.',
-    cameraOffset: { x: 0.0, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
+    cameraOffset: { x: -2.9, y: 2.85, z: 6.4 },
+    lookOffset: { x: 1.4, y: 1.1, z: -0.6 },
   },
   {
     id: 'studio',
@@ -166,8 +166,8 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     hasBeams: true,
     entryLine: 'This is the personal studio: about, education and technical focus.',
     prompt: 'Scroll ahead to move into the experience area.',
-    cameraOffset: { x: -0.4, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
+    cameraOffset: { x: -2.6, y: 2.95, z: 6.5 },
+    lookOffset: { x: 0.8, y: 1.12, z: -1.4 },
   },
   {
     id: 'experience',
@@ -185,8 +185,8 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     hasBeams: true,
     entryLine: 'The experience room collects professional contributions.',
     prompt: 'Continue to the workshop for selected projects.',
-    cameraOffset: { x: 0.4, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
+    cameraOffset: { x: -2.9, y: 3.05, z: 6.3 },
+    lookOffset: { x: 1.6, y: 1.12, z: -0.9 },
   },
   {
     id: 'workshop',
@@ -204,8 +204,8 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     hasBeams: true,
     entryLine: 'The workshop holds the selected engineering projects.',
     prompt: 'Next is the engineering lab.',
-    cameraOffset: { x: 0.4, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
+    cameraOffset: { x: -3.0, y: 3.2, z: 6.9 },
+    lookOffset: { x: 1.4, y: 1.15, z: -1.1 },
   },
   {
     id: 'lab',
@@ -223,8 +223,8 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     hasBeams: true,
     entryLine: 'The lab covers technical skills and applied AI.',
     prompt: 'Finish the journey in the courtyard.',
-    cameraOffset: { x: 0.4, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
+    cameraOffset: { x: -2.2, y: 2.95, z: 3.9 },
+    lookOffset: { x: 0.6, y: 1.08, z: -0.6 },
   },
   {
     id: 'courtyard',
@@ -242,8 +242,8 @@ export const ARCH_ROOMS: ArchRoomDef[] = [
     hasBeams: false,
     entryLine: 'The courtyard is the closing space: contact and next steps.',
     prompt: 'Thank you for walking through with me.',
-    cameraOffset: { x: 0.0, y: 0, z: 0.0 },
-    lookOffset: { x: 0.0, y: 0, z: 0.0 },
+    cameraOffset: { x: -2.8, y: 3.25, z: 7.4 },
+    lookOffset: { x: 0.4, y: 1.05, z: -0.9 },
   },
 ]
 

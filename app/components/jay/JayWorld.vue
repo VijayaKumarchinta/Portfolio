@@ -35,8 +35,6 @@ onBeforeUnmount(() => {
       <JayScene v-if="renderStatus !== 'failed'" />
       <JayFallback v-else />
     </ClientOnly>
-    <!-- Desktop reading scrim: keeps left content readable while revealing the open-plan building on the right -->
-    <div class="jay-reading-scrim" aria-hidden="true" />
     <JayDialogue />
     <JayExhibitPanel />
     <JayJourneyControls />
@@ -46,26 +44,5 @@ onBeforeUnmount(() => {
 <style scoped>
 .jay-world {
   position: static;
-}
-
-.jay-reading-scrim {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .jay-reading-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    display: block;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      rgba(22, 18, 14, 0.94) 0%,
-      rgba(22, 18, 14, 0.90) calc(100% - var(--jay-stage) - 42px),
-      rgba(22, 18, 14, 0.42) calc(100% - var(--jay-stage) + 28px),
-      rgba(22, 18, 14, 0) calc(100% - var(--jay-stage) + 128px)
-    );
-  }
 }
 </style>

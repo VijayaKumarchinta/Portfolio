@@ -34,7 +34,6 @@ const visible = computed(() => !skipped.value && anchor.value.ready && !exhibitS
 
 const bubbleStyle = computed(() => ({
   transform: `translate3d(${pos.value.left}px, ${pos.value.top}px, 0)`,
-  '--jay-tail': `${pos.value.tail}px`,
 }))
 
 function clamp(value: number, min: number, max: number): number {
@@ -53,38 +52,19 @@ function place() {
   const bh = el.offsetHeight
   if (!bw || !bh) return
 
-  let left = 0
-  let top = 0
-  let side: BubbleSide = 'bottom'
-  let tail = 50
-
+  // One-layer layout: keep the panel in a corner so it never covers page headings.
+  // Desktop: below the header on the right. Phone/tablet: above the HUD at the bottom.
+  let left: number
+  let top: number
   if (w >= 1024) {
-    // Desktop: panel floats in the right-hand architectural stage, cleanly above Jay's head.
-    const stage = Math.min(540, Math.max(360, w * 0.37))
-    const minLeft = w - stage + 12
-    const maxLeft = w - bw - 16
-    left = a.x - bw * 0.5
-    left = minLeft <= maxLeft ? clamp(left, minLeft, maxLeft) : clamp(left, 14, Math.max(14, w - bw - 14))
-    const minTop = 84
-    const maxTop = Math.max(minTop, h - bh - 92)
-    top = a.y - bh - 18
-    if (top < minTop) {
-      top = Math.min(maxTop, a.y + 30)
-      side = 'top'
-    }
-    top = clamp(top, minTop, maxTop)
-    tail = clamp(a.x - left, 28, Math.max(28, bw - 28))
+    left = w - bw - 20
+    top = 88
   } else {
-    // Tablet / phone: compact panel sits cleanly to Jay's left without touching his helmet.
-    const band = w < 640 ? 232 : 244
-    const bandTop = h - band
-    const maxBubbleLeft = w < 640 ? w - bw - 148 : w - bw - 190
-    left = clamp(Math.min(a.x - bw - 34, maxBubbleLeft), 12, Math.max(12, w - bw - 12))
-    top = bandTop + 14
-    top = clamp(top, bandTop + 10, Math.max(bandTop + 10, h - bh - 68))
-    side = 'right'
-    tail = clamp(a.y - top, 24, Math.max(24, bh - 24))
+    left = 12
+    top = Math.max(84, h - bh - 84)
   }
+  const side: BubbleSide = 'bottom'
+  const tail = 50
 
   const next = {
     left: Math.round(left),
@@ -202,7 +182,7 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   z-index: 46;
-  width: min(340px, max(280px, calc(var(--jay-stage, 300px) - 14px)));
+  width: min(340px, calc(100vw - 32px));
   padding: 11px 13px 11px;
   border: 1px solid rgba(236, 224, 204, 0.17);
   border-radius: 14px;
@@ -221,40 +201,6 @@ onBeforeUnmount(() => {
 .jay-dialogue.is-ready {
   opacity: 1;
   pointer-events: auto;
-}
-
-/* Tail: points back toward Jay */
-.jay-dialogue::after {
-  content: '';
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  background: #1c1712;
-  border: 1px solid rgba(236, 224, 204, 0.17);
-}
-
-.jay-dialogue.is-bottom::after {
-  bottom: -6px;
-  left: var(--jay-tail, 50%);
-  border-top: 0;
-  border-left: 0;
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.jay-dialogue.is-top::after {
-  top: -6px;
-  left: var(--jay-tail, 50%);
-  border-right: 0;
-  border-bottom: 0;
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.jay-dialogue.is-right::after {
-  top: var(--jay-tail, 50%);
-  right: -6px;
-  border-bottom: 0;
-  border-left: 0;
-  transform: translateY(-50%) rotate(45deg);
 }
 
 .jay-dialogue__head {
@@ -409,8 +355,7 @@ onBeforeUnmount(() => {
   .jay-dialogue {
     display: flex;
     flex-direction: column;
-    width: clamp(174px, calc(100vw - 166px), 300px);
-    max-height: calc(var(--jay-band, 232px) - 82px);
+    max-height: min(320px, 45dvh);
     padding: 8px 10px 9px;
   }
 

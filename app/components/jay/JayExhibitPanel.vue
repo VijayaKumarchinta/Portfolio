@@ -409,7 +409,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   .exhibit-panel {
     right: 12px;
     left: 12px;
-    bottom: calc(var(--jay-band, 232px) + 12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-height: 55dvh;
   }

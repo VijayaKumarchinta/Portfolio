@@ -83,6 +83,7 @@ function setAnimationState(state: JayAnimationState) {
 }
 
 function setAnchor(x: number, y: number) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return
   const current = anchor.value
   if (current.ready && Math.abs(current.x - x) < 0.5 && Math.abs(current.y - y) < 0.5) return
   anchor.value = { x, y, ready: true }

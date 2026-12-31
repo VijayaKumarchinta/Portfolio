@@ -137,7 +137,7 @@ app/
     SectionHeading.vue         # shared eyebrow, chapter badge and heading
     AppIcon.vue                # inline SVG icon set
     jay/
-      JayWorld.vue             # mounts scene or fallback, scrim, dialogue, controls
+      JayWorld.vue             # mounts scene or fallback, dialogue, controls
       JayScene.client.vue      # Three.js renderer, camera, movement, animation, lifecycle
       JayDialogue.vue          # narrator panel anchored to Jay's projected position
       JayJourneyControls.vue   # chapter/progress HUD with pause, restart, hide
@@ -309,29 +309,20 @@ reads as one continuous place rather than six separate scenes.
 `JayScene.client.vue` projects Jay's head position from the 3D camera to
 viewport pixels and writes it to the shared `anchor`; `JayDialogue.vue`
 clamps a fixed HTML panel around that anchor with a tail pointing back
-at Jay. On desktop the panel floats above Jay's head in the right
-stage and never covers the content column. On tablet and phone it sits
-to the left of Jay inside the bottom 3D strip, scrolls its body when
-the text is long, and stays clear of the HUD controls.
+at Jay. The panel floats near Jay's head and stays inside the viewport.
+On tablet and phone it scrolls its body when the text is long, and
+stays clear of the HUD controls.
 
 ### Layout and responsive behaviour
 
-- **Desktop (1024 px and wider):** the canvas fills the viewport and a
-  right stage of `clamp(300px, 31vw, 450px)` is reserved by padding on
-  `main` and `footer`, so content never sits under Jay. A fixed reading
-  scrim dims the 3D scene behind the content column for contrast and
-  fades out before the stage.
-- **Tablet and phone (below 1024 px):** the canvas becomes a fixed
-  bottom 3D strip (224 px tall on phones, 232 px on tablets, plus
-  safe-area inset). Jay, the environment, the panel, and the controls
-  live inside this strip. The page gets matching bottom padding, so the
-  footer is never covered. The strip uses lower detail and a smaller
-  draw area.
+- **One layer:** the 3D canvas fills the viewport behind the content
+  on every screen size. There is no separate side stage, bottom strip,
+  or dark reading scrim. Content uses the single light porcelain theme.
 - **Low detail:** below 768 px the scene uses fewer particles, fewer
   racks, no antialiasing, and a lower pixel-ratio cap.
-- **Hidden journey:** pressing Hide Jay removes the scene, scrim, band
-  reservation, and padding. The footer then offers "Bring Jay back",
-  which remounts the scene at the current scroll chapter.
+- **Hidden journey:** pressing Hide Jay removes the scene. The light
+  blueprint background shows through. The footer then offers "Bring
+  Jay back", which remounts the scene at the current scroll chapter.
 - Deep links such as `/Portfolio/#projects` and `/Portfolio/#contact`
   start on the matching chapter.
 

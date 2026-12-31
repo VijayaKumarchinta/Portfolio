@@ -232,7 +232,8 @@ async function initScene(): Promise<void> {
   jay.updateMatrixWorld(true)
   const modelBox = new T.Box3().setFromObject(jay)
   const footOffset = Number.isFinite(modelBox.min.y) ? -modelBox.min.y : 0
-  const modelHeight = Math.max(1.4, modelBox.max.y - modelBox.min.y)
+  const rawHeight = modelBox.max.y - modelBox.min.y
+  const modelHeight = Number.isFinite(rawHeight) && rawHeight > 0.2 ? rawHeight : 1.8
   const headHeight = modelHeight - 0.08
   scene.add(jay)
 
@@ -321,23 +322,20 @@ async function initScene(): Promise<void> {
     const narrow = window.innerWidth < 1024
     const aspect = Math.max(0.35, width / height)
     if (!narrow) {
-      // Shift projection center into the visible right-hand architectural stage
-      const stage = Math.min(540, Math.max(360, window.innerWidth * 0.37))
-      const stageCenterX = window.innerWidth - stage * 0.52
-      const shiftPx = stageCenterX - width * 0.5
+      // One full-viewport background layer: center the scene behind the content.
       return {
         narrow: false,
         fov: 40,
         width,
         height,
         aspect,
-        offsetX: -shiftPx,
+        offsetX: 0,
         offsetY: -height * 0.03,
         distScale: 1.0,
       }
     }
-    // Tablet & phone: Jay framed cleanly in the right-center of the bottom strip
-    const targetShiftX = window.innerWidth < 640 ? width * 0.24 : width * 0.28
+    // Tablet & phone: same full-viewport layer, with Jay framed right of center.
+    const targetShiftX = window.innerWidth < 640 ? width * 0.22 : width * 0.26
     return {
       narrow: true,
       fov: 42,
@@ -346,7 +344,7 @@ async function initScene(): Promise<void> {
       aspect,
       offsetX: -targetShiftX,
       offsetY: -height * 0.04,
-      distScale: window.innerWidth < 640 ? 0.86 : 0.9,
+      distScale: window.innerWidth < 640 ? 0.9 : 0.94,
     }
   }
 
@@ -409,13 +407,15 @@ async function initScene(): Promise<void> {
   }
 
   function projectAnchor() {
+    if (!camReady || !Number.isFinite(camPos.x) || !Number.isFinite(camLook.x)) return
     headWorld.set(jay.position.x, jay.position.y + headHeight, jay.position.z)
     projected.copy(headWorld).project(camera)
     const rect = canvasEl.getBoundingClientRect()
-    journey.setAnchor(
-      rect.left + (projected.x * 0.5 + 0.5) * rect.width,
-      rect.top + (-projected.y * 0.5 + 0.5) * rect.height,
-    )
+    const x = rect.left + (projected.x * 0.5 + 0.5) * rect.width
+    const y = rect.top + (-projected.y * 0.5 + 0.5) * rect.height
+    // Skip bad projection frames so the narration panel never jumps to 0,0.
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    journey.setAnchor(x, y)
   }
 
   // ---------------------------------------------------------------------------
@@ -898,6 +898,7 @@ async function initScene(): Promise<void> {
 </template>
 
 <style scoped>
+/* One full-screen layer behind the content on every screen size. */
 .jay-canvas {
   position: fixed;
   inset: 0;
@@ -907,21 +908,7 @@ async function initScene(): Promise<void> {
   height: 100vh;
   height: 100dvh;
   pointer-events: none;
-}
-
-/* Tablet and phone: dedicated warm Porcelain & Mineral bottom stage strip. */
-@media (max-width: 1023.98px) {
-  .jay-canvas {
-    top: auto;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 15;
-    width: 100%;
-    height: calc(var(--jay-band, 232px) + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgba(42, 37, 32, 0.16);
-    background: #e2d9c5;
-    box-shadow: 0 -20px 44px -32px rgba(42, 37, 32, 0.35);
-  }
+  /* Keep the 3D scene light and soft so dark text stays readable. */
+  filter: brightness(1.32) saturate(0.62) contrast(0.9);
 }
 </style>

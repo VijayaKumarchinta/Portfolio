@@ -117,9 +117,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .jay-fallback {
   position: fixed;
-  right: calc(var(--jay-stage, 0px) / 2);
-  bottom: 19%;
-  z-index: 45;
+  right: 8vw;
+  bottom: 12%;
+  z-index: 2;
   width: clamp(170px, 16vw, 220px);
   pointer-events: none;
   transform: translateX(50%);
@@ -142,8 +142,8 @@ onBeforeUnmount(() => {
 
 @media (max-width: 1023.98px) {
   .jay-fallback {
-    right: 24vw;
-    bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+    right: 20vw;
+    bottom: 10%;
     width: clamp(102px, 26vw, 132px);
   }
 }
