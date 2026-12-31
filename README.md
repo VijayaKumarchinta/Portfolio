@@ -12,10 +12,10 @@ fact, link, and section still works without WebGL or motion.
 
 - **Live site:** <https://vijayakumarchinta.github.io/Portfolio/>
 - **Repository:** <https://github.com/VijayaKumarchinta/Portfolio>
-- **Current branch:** `feat/v8-porcelain-journey` (pushed)
-- **Deployment:** The old GitHub Actions deploy workflow still runs from
-  `main`. This redesign has been pushed but is not merged to `main` and
-  is not deployed yet.
+- **Current branch:** `main` (pushed, includes the V10 redesign and this
+  pass's camera and furniture fixes)
+- **Deployment:** The GitHub Actions deploy workflow builds from `main`
+  and publishes to GitHub Pages. A push to `main` updates the live site.
 
 ## Design system: Porcelain & Mineral
 
@@ -541,22 +541,21 @@ do not upload or deploy. The Pages repository setting must remain
 **Settings → Pages → Source: GitHub Actions**. The last successful
 deployment stays live when a build fails.
 
-Verified deployment evidence (previous version):
+Verified deployment evidence:
 
 - GitHub Actions run for commit `5bc6b6d` on `main` completed with
   conclusion `success` (run 51983737845, 2026-12-26).
 - On 2026-12-28, the live portfolio URL returned HTTP 200 and the
   resume PDF returned HTTP 200 with `application/pdf`.
+- On 2026-12-31, run `52915536933` for commit `d3b0b6d` completed with
+  conclusion `success`, and the live URL returned HTTP 200.
 
-The current redesign is not deployed yet. At the time of this check,
-local `main` is 5 commits ahead of `origin/main`, so the GitHub Pages
-site still serves an earlier build. The deploy workflow builds from
-`main` when changes are pushed.
+The deploy workflow builds from `main` when changes are pushed.
 
 ## Verification status
 
-Checks run on 2026-12-30 against the generated static build, served
-locally at `/Portfolio/`:
+Checks run on 2026-12-31 against the generated static build, served
+locally at `/Portfolio/`, and against the live site:
 
 | Check | Result |
 | --- | --- |
@@ -575,14 +574,19 @@ The model script was verified earlier on 2026-12-29 (`node
 scripts/generate-jay-model.mjs`; all 13 clips verified); the model file
 was not changed in this pass.
 
+- `npm run typecheck` passed and the build completed
+- Live site (2026-12-31): HTTP 200 at desktop 1440×900, tablet 768×1024
+  and phone 390×844; full-screen canvas present; no console errors or
+  warnings; no horizontal overflow
+
 Browser checks used an external Playwright installation, not a project
-dependency. They were not run against the deployed site. No
-screen-reader or low-end-device audit was done.
+dependency. No screen-reader or low-end-device audit was done.
 
 ## Known limitations
 
 - No `lint` script and no committed test suite exist in the project.
-- The live site has not been updated with this redesign.
+- Some furniture in `jayWorld.ts` was moved into V10 room bounds in
+  commit `d3b0b6d`; a final layout pass for seating detail is still open.
 - The 3D model is stylised and built from primitives; it is not a
   sculpted character with textures.
 - Scene lighting uses simple standard materials and a follow light, not
