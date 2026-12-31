@@ -295,29 +295,39 @@ reactions, and accents live in `app/data/jayStory.ts`.
 
 ### 3D environment
 
-`app/utils/jayWorld.ts` builds one persistent scene: a basalt floor with
-a perspective grid, a copper/verdigris tube path, six chapter stations,
-and low-detail racks, panels, particles, and data packets. Each station
-has its own landmark and accent colour: a beacon, stacked blocks, a
-holographic panel wall, a node network, an archive plinth, and a portal
-gate. Swapping the active chapter changes the station lighting, beam
-colour, and panel state. Adjacent stations stay visible, so the world
-reads as one continuous place rather than six separate scenes.
+`app/utils/jayWorld.ts` builds one connected V10 architectural building
+from `app/data/v10-layout.ts`: six rooms (Entrance, Studio, Experience,
+Workshop, Lab, Courtyard) joined by five doorways with real wall cutouts,
+an inlaid floor runner that follows Jay's walking path, and a station
+panel in each room. Rooms declare `wallModes` so camera-facing walls can
+be low cutaway, parapet, partial, or open; shared walls with doorways
+stay full height. Swapping the active chapter changes the room lighting
+and panel state, and adjacent rooms stay visible, so the building reads
+as one continuous place.
 
 ### Dialogue panel placement
 
-`JayScene.client.vue` projects Jay's head position from the 3D camera to
-viewport pixels and writes it to the shared `anchor`; `JayDialogue.vue`
-clamps a fixed HTML panel around that anchor with a tail pointing back
-at Jay. The panel floats near Jay's head and stays inside the viewport.
-On tablet and phone it scrolls its body when the text is long, and
-stays clear of the HUD controls.
+`JayScene.client.vue` projects Jay's head position to viewport pixels
+and writes it to the shared `anchor`; `JayDialogue.vue` keeps the
+narration panel in a fixed corner (below the header on the right on
+desktop, above the HUD on phone and tablet) so it does not cover page
+headings. The panel scrolls its body when the text is long.
+
+### Camera framing
+
+Each room in `v10-layout.ts` has a `cameraOffset` and `lookOffset`. The
+camera sits inside the room behind the content column and frames the
+whole Jay figure to the right of the hero text on desktop. On phone and
+tablet the camera pulls back, aims slightly left of Jay, and the canvas
+opacity is lowered so text over the scene stays readable.
 
 ### Layout and responsive behaviour
 
 - **One layer:** the 3D canvas fills the viewport behind the content
   on every screen size. There is no separate side stage, bottom strip,
   or dark reading scrim. Content uses the single light porcelain theme.
+  On widths under 1024 px the canvas is drawn at 0.6 opacity (0.5
+  under 768 px) so small-screen text stays readable.
 - **Low detail:** below 768 px the scene uses fewer particles, fewer
   racks, no antialiasing, and a lower pixel-ratio cap.
 - **Hidden journey:** pressing Hide Jay removes the scene. The light

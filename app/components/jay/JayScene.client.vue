@@ -141,7 +141,7 @@ async function initScene(): Promise<void> {
   renderer.toneMappingExposure = 1.04
   if (!lowDetail) {
     renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = T.PCFSoftShadowMap
+    renderer.shadowMap.type = T.PCFShadowMap
   }
 
   const scene = new T.Scene()
@@ -334,17 +334,17 @@ async function initScene(): Promise<void> {
         distScale: 1.0,
       }
     }
-    // Tablet & phone: same full-viewport layer, with Jay framed right of center.
-    const targetShiftX = window.innerWidth < 640 ? width * 0.22 : width * 0.26
+    // Tablet & phone: same full-viewport layer. The camera aim (see updateCamera)
+    // places Jay right of center, so no view-plane shift is needed here.
     return {
       narrow: true,
       fov: 42,
       width,
       height,
       aspect,
-      offsetX: -targetShiftX,
+      offsetX: 0,
       offsetY: -height * 0.04,
-      distScale: window.innerWidth < 640 ? 0.9 : 0.94,
+      distScale: 1.35,
     }
   }
 
@@ -369,17 +369,35 @@ async function initScene(): Promise<void> {
     const room = getRoomAt(jay.position.x, jay.position.z)
     const rate = snap ? 1 : 1 - Math.exp(-4.2 * dt)
 
-    const targetOffX = frameSpec.narrow ? room.cameraOffset.x * 0.55 : room.cameraOffset.x
-    const targetOffY = frameSpec.narrow ? room.cameraOffset.y * 0.72 : room.cameraOffset.y
-    const targetOffZ = frameSpec.narrow ? room.cameraOffset.z * 0.78 : room.cameraOffset.z
+    const narrow = frameSpec.narrow
+    const targetOffX = room.cameraOffset.x * (narrow ? 0.62 : 1)
+    const targetOffY = room.cameraOffset.y * (narrow ? 0.78 : 1)
+    const targetOffZ = room.cameraOffset.z * (narrow ? 0.72 : 1)
 
     curCamOff.x += (targetOffX * frameSpec.distScale - curCamOff.x) * rate
     curCamOff.y += (targetOffY * frameSpec.distScale - curCamOff.y) * rate
     curCamOff.z += (targetOffZ * frameSpec.distScale - curCamOff.z) * rate
 
-    curLookOff.x += ((frameSpec.narrow ? 0.15 : room.lookOffset.x) - curLookOff.x) * rate
-    curLookOff.y += ((frameSpec.narrow ? 0.92 : room.lookOffset.y) - curLookOff.y) * rate
-    curLookOff.z += ((frameSpec.narrow ? -0.4 : room.lookOffset.z) - curLookOff.z) * rate
+    if (narrow) {
+      // Small screens: aim a little left of Jay so he shows right of the text.
+      const horiz = Math.hypot(curCamOff.x, curCamOff.z) || 1
+      const ax = -curCamOff.x / horiz
+      const az = -curCamOff.z / horiz
+      const beta = 0.05
+      const cosB = Math.cos(beta)
+      const sinB = Math.sin(beta)
+      // Aim at a point one look-distance from the camera (not from Jay), so the
+      // ray passes torso height at Jay and the full body fits the screen.
+      const rx = ax * cosB + az * sinB
+      const rz = -ax * sinB + az * cosB
+      curLookOff.x += (curCamOff.x + rx * horiz - curLookOff.x) * rate
+      curLookOff.y += (1.1 - curLookOff.y) * rate
+      curLookOff.z += (curCamOff.z + rz * horiz - curLookOff.z) * rate
+    } else {
+      curLookOff.x += (room.lookOffset.x - curLookOff.x) * rate
+      curLookOff.y += (room.lookOffset.y - curLookOff.y) * rate
+      curLookOff.z += (room.lookOffset.z - curLookOff.z) * rate
+    }
 
     desiredCamPos.set(jay.position.x + curCamOff.x, curCamOff.y, jay.position.z + curCamOff.z)
     desiredCamLook.set(jay.position.x + curLookOff.x, curLookOff.y, jay.position.z + curLookOff.z)
@@ -909,6 +927,19 @@ async function initScene(): Promise<void> {
   height: 100dvh;
   pointer-events: none;
   /* Keep the 3D scene light and soft so dark text stays readable. */
-  filter: brightness(1.32) saturate(0.62) contrast(0.9);
+  filter: brightness(1.12) saturate(0.85) contrast(0.96);
+}
+
+/* Phones and tablets: text spans the full width, so let the room sit softer. */
+@media (max-width: 1023px) {
+  .jay-canvas {
+    opacity: 0.6;
+  }
+}
+
+@media (max-width: 767px) {
+  .jay-canvas {
+    opacity: 0.5;
+  }
 }
 </style>

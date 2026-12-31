@@ -440,8 +440,10 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     spanStart: number,
     spanEnd: number,
   ) {
-        // `ArchRoomDef` carries no wall-mode data, so every wall is built full-height.
-    // (Reading a missing wallModes object here threw at runtime.)
+    // Each room can declare a wall mode: full walls, low cutaway/parapet walls,
+    // partial walls, or no wall (open). Absent means full height.
+    const mode = room.wallModes?.[side] ?? 'full'
+    if (mode === 'open') return
 
     // Gather all doorways that sit on this exact wall plane within [spanStart, spanEnd]
     // (ArchDoorwayDef uses `axis`/`coord`, not wallAxis/wallCoord).
@@ -522,10 +524,16 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
     )
     if (hasDoorOnPlane) return
 
-        const height = ARCH_CONSTANTS.wallHeight
+    const height =
+      mode === 'cutaway'
+        ? ARCH_CONSTANTS.cutawayHeight
+        : mode === 'parapet'
+          ? ARCH_CONSTANTS.parapetHeight
+          : mode === 'partial'
+            ? 2.25
+            : ARCH_CONSTANTS.wallHeight
 
     // `ArchRoomDef` carries no window list, so there are no window openings.
-    // (Reading a missing windows array here threw at runtime.)
     const windowOpenings: WallOpening[] = []
     group.add(
       buildWallWithOpenings(axis, wallCoord, spanStart, spanEnd, height, ARCH_CONSTANTS.wallThickness, matWall, windowOpenings),
@@ -671,11 +679,11 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
   // Space 1 — Introduction Room furniture & entrance colonnade
   // -------------------------------------------------------------------------
   // Welcoming entrance colonnade pillars flanking open south edge
-  for (const px of [-9.4, -4.0]) {
-    group.add(boxMesh(0.42, ARCH_CONSTANTS.wallHeight, 0.42, matTrim, px, ARCH_CONSTANTS.wallHeight * 0.5, 6.72))
+  for (const px of [-6.4, 0.8]) {
+    group.add(boxMesh(0.42, ARCH_CONSTANTS.wallHeight, 0.42, matTrim, px, ARCH_CONSTANTS.wallHeight * 0.5, 6.0))
   }
-  group.add(boxMesh(6.2, 0.24, 0.48, matTrim, -6.7, ARCH_CONSTANTS.wallHeight - 0.06, 6.72))
-  // Architectural nameboard on north wall left of window
+  group.add(boxMesh(7.0, 0.24, 0.48, matTrim, -2.7, ARCH_CONSTANTS.wallHeight - 0.06, 6.0))
+  // Architectural nameboard on north wall left of doorway
   addWallBoard(
     {
       eyebrow: '01 · INTRODUCTION',
@@ -684,40 +692,40 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       tags: ['IIoT', 'APIs', 'Data Pipelines'],
       accent: '#a96a3f',
     },
-    -9.3,
+    -5.5,
     1.95,
-    -0.81,
+    -1.01,
     0,
     2.45,
     1.45,
   )
   // Minimal stone bench & planter
-  group.add(boxMesh(2.0, 0.12, 0.58, matWood, -8.8, 0.46, 1.3))
-  group.add(boxMesh(0.14, 0.42, 0.48, matSteel, -9.6, 0.21, 1.3))
-  group.add(boxMesh(0.14, 0.42, 0.48, matSteel, -8.0, 0.21, 1.3))
-  addPlanter(-10.1, 5.7, false)
+  group.add(boxMesh(2.0, 0.12, 0.58, matWood, -5.9, 0.46, 0.4))
+  group.add(boxMesh(0.14, 0.42, 0.48, matSteel, -6.65, 0.21, 0.4))
+  group.add(boxMesh(0.14, 0.42, 0.48, matSteel, -5.15, 0.21, 0.4))
+  addPlanter(-6.4, 5.2, false)
 
   // -------------------------------------------------------------------------
   // Space 2 — Personal Studio furniture
   // -------------------------------------------------------------------------
-  // Work desk along north wall (right of doorway to control room)
-  group.add(boxMesh(2.1, 0.09, 0.82, matWood, 5.4, 0.78, 0.05))
-  group.add(boxMesh(0.1, 0.74, 0.7, matSteel, 4.5, 0.37, 0.05))
-  group.add(boxMesh(0.1, 0.74, 0.7, matSteel, 6.3, 0.37, 0.05))
+  // Work desk along north wall (east side of room)
+  group.add(boxMesh(2.1, 0.09, 0.82, matWood, 0.25, 0.78, -5.62))
+  group.add(boxMesh(0.1, 0.74, 0.7, matSteel, -0.75, 0.37, -5.62))
+  group.add(boxMesh(0.1, 0.74, 0.7, matSteel, 1.25, 0.37, -5.62))
   // Laptop silhouette on desk
-  group.add(boxMesh(0.54, 0.03, 0.36, matSteel, 5.35, 0.84, 0.08, false))
-  const laptopScreen = boxMesh(0.54, 0.34, 0.025, matSteel, 5.35, 1.0, -0.09, false)
+  group.add(boxMesh(0.54, 0.03, 0.36, matSteel, 0.2, 0.84, -5.58, false))
+  const laptopScreen = boxMesh(0.54, 0.34, 0.025, matSteel, 0.2, 1.0, -5.74, false)
   laptopScreen.rotation.x = -0.2
   group.add(laptopScreen)
-  // Bookshelf unit along north wall (left of doorway)
-  group.add(boxMesh(1.9, 2.25, 0.44, matWoodDark, -0.45, 1.125, -0.62))
+  // Bookshelf unit along north wall (west end of room)
+  group.add(boxMesh(1.9, 2.25, 0.44, matWoodDark, -6.2, 1.125, -5.84))
   for (let s = 0; s < 4; s++) {
     const sy = 0.48 + s * 0.48
-    group.add(boxMesh(1.76, 0.05, 0.4, matWood, -0.45, sy, -0.6, false))
+    group.add(boxMesh(1.76, 0.05, 0.4, matWood, -6.2, sy, -5.82, false))
     const colors = [matTerracotta, matMineral, matPaper, matTrim]
     for (let k = 0; k < 5; k++) {
       const h = 0.26 + ((s + k) % 3) * 0.045
-      group.add(boxMesh(0.085, h, 0.26, colors[(s + k) % colors.length]!, -1.1 + k * 0.32, sy + 0.025 + h * 0.5, -0.58, false))
+      group.add(boxMesh(0.085, h, 0.26, colors[(s + k) % colors.length]!, -6.85 + k * 0.32, sy + 0.025 + h * 0.5, -5.8, false))
     }
   }
   addWallBoard(
@@ -728,25 +736,25 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       tags: ['Backend', 'Data Eng', 'AI / RAG'],
       accent: '#6f7d6c',
     },
-    5.4,
+    0.25,
     2.05,
-    -0.81,
+    -6.01,
     0,
     2.25,
     1.36,
   )
-  // Woven mineral rug under center
-  group.add(boxMesh(3.8, 0.012, 2.6, matTrim, 2.0, 0.006, 3.0, false))
-  addPlanter(-0.9, 5.8, false)
+  // Woven mineral rug in the studio floor area
+  group.add(boxMesh(3.8, 0.012, 2.6, matTrim, -3.6, 0.006, -3.5, false))
+  addPlanter(-6.4, -1.85, false)
 
   // -------------------------------------------------------------------------
   // Space 3 — Experience Control Room furniture
   // -------------------------------------------------------------------------
-  // Technical monitoring console along north wall
-  group.add(boxMesh(3.1, 0.09, 0.88, matSteel, 3.2, 0.84, -8.1))
-  group.add(boxMesh(0.16, 0.8, 0.74, matWoodDark, 1.8, 0.4, -8.1))
-  group.add(boxMesh(0.16, 0.8, 0.74, matWoodDark, 4.6, 0.4, -8.1))
-  // Elevated monitoring screen array on north wall
+  // Technical monitoring console along north wall (left of doorway)
+  group.add(boxMesh(3.1, 0.09, 0.88, matSteel, 4.6, 0.84, -5.62))
+  group.add(boxMesh(0.16, 0.8, 0.74, matWoodDark, 3.2, 0.4, -5.62))
+  group.add(boxMesh(0.16, 0.8, 0.74, matWoodDark, 6.0, 0.4, -5.62))
+  // Elevated monitoring screen array on north wall (right of doorway)
   addWallBoard(
     {
       eyebrow: '03 · CONTROL ROOM',
@@ -756,14 +764,14 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       accent: '#b88346',
       dark: true,
     },
-    7.1,
+    10.9,
     2.1,
-    -8.81,
+    -6.01,
     0,
     2.8,
     1.58,
   )
-  // Secondary telemetry console display board on angled stand
+  // Secondary experience display board on the east wall
   addWallBoard(
     {
       eyebrow: 'EXPERIENCE · 2024',
@@ -773,25 +781,25 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       accent: '#6f7d6c',
       dark: true,
     },
-    1.45,
+    12.61,
     1.8,
-    -5.0,
-    Math.PI / 2,
+    -3.6,
+    -Math.PI / 2,
     2.0,
     1.22,
   )
   // Structural steel column marking the industrial feel
-  group.add(boxMesh(0.28, ARCH_CONSTANTS.wallHeight, 0.28, matSteel, 1.2, ARCH_CONSTANTS.wallHeight * 0.5, -2.0))
+  group.add(boxMesh(0.28, ARCH_CONSTANTS.wallHeight, 0.28, matSteel, 12.2, ARCH_CONSTANTS.wallHeight * 0.5, -5.6))
 
   // -------------------------------------------------------------------------
   // Space 4 — Project Workshop furniture & exhibit boards
   // -------------------------------------------------------------------------
-  // Two physical oak-and-steel project workbenches
-  group.add(boxMesh(2.8, 0.1, 1.1, matWood, 13.4, 0.84, -1.6))
-  group.add(boxMesh(0.1, 0.8, 0.92, matSteel, 12.15, 0.4, -1.6))
-  group.add(boxMesh(0.1, 0.8, 0.92, matSteel, 14.65, 0.4, -1.6))
-  // Partial-height open divider partition creating spatial depth
-  group.add(boxMesh(0.2, 1.38, 2.2, matTrim, 16.3, 0.69, -7.2))
+  // Oak-and-steel project workbench along north wall
+  group.add(boxMesh(2.8, 0.1, 1.1, matWood, 6.2, 0.84, -9.51))
+  group.add(boxMesh(0.1, 0.8, 0.92, matSteel, 4.95, 0.4, -9.51))
+  group.add(boxMesh(0.1, 0.8, 0.92, matSteel, 7.45, 0.4, -9.51))
+  // Partial-height open divider partition along south wall
+  group.add(boxMesh(2.2, 1.38, 0.2, matTrim, 10.9, 0.69, -6.45))
   // Large project gallery wall boards along north wall
   addWallBoard(
     {
@@ -801,9 +809,9 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       tags: ['MQTT', 'Socket.IO', 'Vue 3'],
       accent: '#a96a3f',
     },
-    12.5,
+    5.3,
     2.1,
-    -8.81,
+    -10.01,
     0,
     2.55,
     1.52,
@@ -816,21 +824,21 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       tags: ['pgvector', 'Ollama', 'LlamaIndex'],
       accent: '#5e7a72',
     },
-    18.8,
+    10.6,
     2.1,
-    -8.81,
+    -10.01,
     0,
     2.55,
     1.52,
   )
-  addPlanter(19.6, -0.3, false)
+  addPlanter(3.4, -6.9, false)
 
   // -------------------------------------------------------------------------
   // Space 5 — Engineering Laboratory furniture
   // -------------------------------------------------------------------------
-  // Central modular lab bench
-  group.add(boxMesh(2.6, 0.1, 1.15, matPaper, 25.5, 0.88, -4.8))
-  group.add(boxMesh(2.3, 0.78, 0.95, matMineral, 25.5, 0.39, -4.8))
+  // Modular lab bench along north wall
+  group.add(boxMesh(2.6, 0.1, 1.15, matPaper, 17.3, 0.88, -9.49))
+  group.add(boxMesh(2.3, 0.78, 0.95, matMineral, 17.3, 0.39, -9.49))
   addWallBoard(
     {
       eyebrow: '05 · ENGINEERING LAB',
@@ -839,9 +847,9 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       tags: ['AWS CCP', 'PostgreSQL', 'pytest'],
       accent: '#5e7a72',
     },
-    22.8,
+    14.6,
     2.05,
-    -6.81,
+    -10.01,
     0,
     2.5,
     1.48,
@@ -854,29 +862,29 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       tags: ['REST', 'WebSockets', 'Parquet'],
       accent: '#a96a3f',
     },
-    28.3,
+    20.1,
     2.05,
-    -6.81,
+    -10.01,
     0,
     2.3,
     1.4,
   )
-  addPlanter(28.8, 0.8, false)
+  addPlanter(22.2, -6.8, false)
 
   // -------------------------------------------------------------------------
   // Space 6 — Open Courtyard features
   // -------------------------------------------------------------------------
   // Calm reflecting water basin
-  group.add(boxMesh(4.0, 0.28, 2.2, matTrim, 22.8, 0.14, 7.6))
-  group.add(boxMesh(3.64, 0.08, 1.84, matWater, 22.8, 0.25, 7.6, false))
-  // Architectural courtyard bench
-  group.add(boxMesh(2.6, 0.14, 0.62, matWood, 28.9, 0.48, 7.2))
-  group.add(boxMesh(0.24, 0.42, 0.56, matTrim, 27.8, 0.21, 7.2))
-  group.add(boxMesh(0.24, 0.42, 0.56, matTrim, 30.0, 0.21, 7.2))
+  group.add(boxMesh(4.0, 0.28, 2.2, matTrim, 15.4, 0.14, -0.6))
+  group.add(boxMesh(3.64, 0.08, 1.84, matWater, 15.4, 0.25, -0.6, false))
+  // Architectural courtyard bench beside the west parapet
+  group.add(boxMesh(2.6, 0.14, 0.62, matWood, 14.4, 0.48, -4.4))
+  group.add(boxMesh(0.24, 0.42, 0.56, matTrim, 13.3, 0.21, -4.4))
+  group.add(boxMesh(0.24, 0.42, 0.56, matTrim, 15.5, 0.21, -4.4))
   // Sculpted courtyard olive trees framing the open horizon (clear of lab->courtyard sightline)
-  addPlanter(21.4, 5.6, true)
-  addPlanter(30.4, 3.9, true)
-  addPlanter(29.8, 10.6, true)
+  addPlanter(13.7, 2.0, true)
+  addPlanter(21.9, 2.0, true)
+  addPlanter(21.9, -4.9, true)
   // Farewell architectural plaque on north wall beside portal
   addWallBoard(
     {
@@ -886,9 +894,9 @@ export function createJayWorld(options: JayWorldOptions): JayWorld {
       tags: ['Email', 'LinkedIn', 'GitHub'],
       accent: '#6f7d6c',
     },
-    22.5,
+    20.8,
     1.9,
-    2.22,
+    -6.01,
     0,
     2.35,
     1.4,

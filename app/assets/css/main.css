@@ -127,9 +127,11 @@
     z-index: 10;
   }
 
-  /* Slightly darker muted text on the light porcelain surfaces and footer. */
+  /* Slightly darker small text on the light porcelain surfaces and footer. */
   .app-shell > main {
     --color-muted: #665d52;
+    --color-faint: #6a6153;
+    --color-accent-2: #5e6b5b;
   }
 
   .site-footer {
